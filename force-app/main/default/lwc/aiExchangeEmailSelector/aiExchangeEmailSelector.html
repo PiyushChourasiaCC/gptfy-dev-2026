@@ -1,0 +1,311 @@
+<template>
+    <div class="exchange-container">
+        <!-- Compact Mode - for Highlight Panel -->
+        <template if:true={isCompactMode}>
+            <div class="compact-header">
+                <div class="compact-info">
+                    <img src={logoUrl} alt="GPTfy" class="gptfy-logo-compact" />
+                    <div class="compact-details">
+                        <div class="compact-email">{userEmailAddress}</div>
+                        <div class="compact-stats">{totalEmails} emails • {importedCount} imported</div>
+                    </div>
+                </div>
+                <template if:false={isAuthenticated}>
+                    <a href={authenticationSettingsUrl} class="auth-link">Connect</a>
+                </template>
+            </div>
+        </template>
+
+        <!-- Full Mode -->
+        <template if:false={isCompactMode}>
+            <!-- Header Section -->
+            <div class="header-section">
+                <div class="header-content">
+                    <div class="title-area">
+                        <h1 class="slds-text-heading_medium">
+                            <img src={logoUrl} alt="GPTfy" class="gptfy-logo" />
+                            {inboxTitle}
+                        </h1>
+                    </div>
+                    <div class="stats-area">
+                        <div class="stat-card">
+                            <span class="stat-value">{totalEmails}</span>
+                            <span class="stat-label">Emails</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value">{importedCount}</span>
+                            <span class="stat-label">Imported</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <template if:true={isAuthenticated}>
+                <div class="main-content">
+                    <!-- Left Panel: Email List -->
+                    <div class="email-panel">
+                        <!-- Quick Action Bar - Slim -->
+                        <div class="action-bar slim">
+                            <div class="search-container">
+                                <lightning-icon icon-name="utility:search" size="x-small"
+                                    class="search-icon"></lightning-icon>
+                                <input type="text" placeholder="Search by subject, sender, or content..."
+                                    value={searchKey} oninput={handleSearch} class="search-input" />
+                            </div>
+                            <div class="filters-container">
+                                <button class={todayFilterClass} onclick={handleFilterClick} data-filter="today">📅
+                                    Today</button>
+                                <button class={unreadFilterClass} onclick={handleFilterClick} data-filter="unread">📬
+                                    Unread</button>
+                                <button class={filesFilterClass} onclick={handleFilterClick} data-filter="files">📎 Has
+                                    Files</button>
+                            </div>
+                            <div class="toolbar-right">
+                                <button class="refresh-btn" onclick={handleRefresh} title="Refresh Inbox">
+                                    <span class="refresh-icon">🔄</span>
+                                </button>
+                                <span class="sync-time">{lastSyncTime}</span>
+                                <template if:true={showProviderSwitch}>
+                                    <div class="provider-switch" title="Switch email provider">
+                                        <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                            <span class="provider-icon outlook-icon">O</span>
+                                            Outlook
+                                        </button>
+                                        <button class={gmailSwitchClass} onclick={handleProviderSwitch} data-provider="GMAIL">
+                                            <span class="provider-icon gmail-icon">G</span>
+                                            Gmail
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Email List Table -->
+                        <div class="email-list-container">
+                            <template if:true={isLoading}>
+                                <div class="spinner-container">
+                                    <div class="spinner-large"></div>
+                                    <p style="text-align: center; color: #666;">Loading your inbox...</p>
+                                </div>
+                            </template>
+
+                            <template if:false={isLoading}>
+                                <template if:true={hasEmails}>
+                                    <div class="email-table">
+                                        <template for:each={emails} for:item="email">
+                                            <div key={email.id} class={email.rowClass} onclick={handleRowSelection}
+                                                data-email-id={email.id}>
+                                                <div class="col-checkbox">
+                                                    <input type="checkbox" checked={email.selected} onclick={handleCheckboxClick} data-email-id={email.id} disabled={email.isImported} />
+                                                </div>
+                                                <div class="col-avatar">
+                                                    <div class="avatar" style={email.avatarStyle}>
+                                                        {email.fromInitials}
+                                                    </div>
+                                                </div>
+                                                <div class="col-content">
+                                                    <div class="subject-line">
+                                                        <span class="subject-text">{email.subject}</span>
+                                                        <template if:true={email.isImported}>
+                                                            <span class="badge imported">✓ Imported</span>
+                                                        </template>
+                                                        <template if:true={email.isImportant}>
+                                                            <span class="badge important">🔥 IMPORTANT</span>
+                                                        </template>
+                                                        <template if:true={email.hasAttachments}>
+                                                            <span
+                                                                class="badge attachment">{email.attachmentCount}</span>
+                                                        </template>
+                                                    </div>
+                                                    <div class="preview-text">{email.bodyPreview}</div>
+                                                    <!-- Association Badges Placeholder -->
+                                                    <template if:true={email.hasAssociations}>
+                                                        <div class="association-badges">
+                                                            <template for:each={email.associationBadges}
+                                                                for:item="badge">
+                                                                <span key={badge.key} class={badge.cssClass}>
+                                                                    {badge.name}
+                                                                </span>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                                <div class="col-sender">{email.fromName}</div>
+                                                <div class="col-time">{email.receivedTimeFormatted}</div>
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <!-- Pagination -->
+                                    <div class="pagination">
+                                        <div class="page-info">Showing {pageStart}-{pageEnd} of {totalEmailsDisplay} emails</div>
+                                        <div class="page-controls">
+                                            <button disabled={isFirstPage} onclick={handlePreviousPage}>← Previous</button>
+                                            <button disabled={isLastPage} onclick={handleNextPage}>Next →</button>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <template if:false={hasEmails}>
+                                    <div class="empty-state" style="text-align: center; padding: 3rem;">
+                                        <p style="color: #666; font-size: 1.1rem;">No emails found matching your
+                                            criteria.
+                                        </p>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Association -->
+                    <div class="association-panel">
+                        <div class="association-header">
+                            <div class="association-title">🔗 Associate Emails</div>
+                            <div class="search-container" style="max-width: 100%;">
+                                <lightning-icon icon-name="utility:search" size="x-small"
+                                    class="search-icon"></lightning-icon>
+                                <input type="text" placeholder="Search Salesforce records..."
+                                    oninput={handleRecordSearch} class="search-input" />
+                            </div>
+                        </div>
+
+                        <div class="association-content">
+                            <!-- Search Results Section -->
+                            <template if:true={hasSearchResults}>
+                                <div class="section-header">
+                                    <span>🔍 Search Results</span>
+                                </div>
+                                <template for:each={searchResults} for:item="result">
+                                    <div key={result.recordId} class="recent-record-item" onclick={handleAddAssociation}
+                                        data-id={result.recordId}>
+                                        <div class="record-icon">
+                                            <lightning-icon icon-name={result.iconName} size="small"></lightning-icon>
+                                        </div>
+                                        <div class="record-info">
+                                            <div class="record-name">{result.name}</div>
+                                            <div class="record-meta">{result.objectType} • {result.details}</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <!-- Smart Matches Section -->
+                            <template if:true={showSmartMatches}>
+                                <div class="section-header">
+                                    <span>💡 Smart Matches</span>
+                                    <span class="badge"
+                                        style="background:#E3F2FD;color:#1565C0">{smartMatchCount}</span>
+                                </div>
+                                <template for:each={smartMatches} for:item="match">
+                                    <div key={match.recordId} class="smart-match-card">
+                                        <div class="match-info">
+                                            <div class="match-icon">
+                                                <lightning-icon icon-name={match.iconName}
+                                                    size="small"></lightning-icon>
+                                            </div>
+                                            <div class="match-details">
+                                                <h3>{match.recordName}</h3>
+                                                <p>{match.objectType} • {match.details}</p>
+                                            </div>
+                                        </div>
+                                        <div class="match-actions">
+                                            <button class="add-btn" onclick={handleAddAssociation}
+                                                data-id={match.recordId}>
+                                                + Add
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <!-- Recent Records Section -->
+                            <template if:true={showRecentRecords}>
+                                <div class="section-header">
+                                    <span>📋 Recent Records</span>
+                                </div>
+                                <template for:each={recentRecords} for:item="record">
+                                    <div key={record.recordId} class="recent-record-item" onclick={handleAddAssociation}
+                                        data-id={record.recordId}>
+                                        <div class="record-icon">
+                                            <lightning-icon icon-name={record.iconName} size="small"></lightning-icon>
+                                        </div>
+                                        <div class="record-info">
+                                            <div class="record-name">{record.name}</div>
+                                            <div class="record-meta">{record.objectType} • {record.details}</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Selection Bar -->
+                <div class={selectionBarClass}>
+                    <div class="selection-content">
+                        <div class="selection-count">
+                            <span class="count-number">{selectionCount}</span>
+                            <span class="count-label">emails selected</span>
+                        </div>
+                        <div class="selection-actions">
+                            <button class="import-btn ai-sync-btn" onclick={handleAutoSyncWithAI}
+                                title="Lightning-fast intelligent matching">
+                                ⚡ Auto-Match
+                            </button>
+                            <template if:true={hasCurrentRecord}>
+                                <button class="import-btn" onclick={handleBatchImport}>
+                                    🚀 Import to Current Record
+                                </button>
+                            </template>
+                            <button class="clear-btn" onclick={clearSelection}>Clear</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Unauthenticated State -->
+            <template if:false={isAuthenticated}>
+                <!-- Loading state when checking access -->
+                <template if:true={isLoading}>
+                    <div class="loading-access-state">
+                        <div class="spinner-large"></div>
+                        <p class="loading-text">Checking email access...</p>
+                    </div>
+                </template>
+                <template if:false={isLoading}>
+                    <div class="not-accessible-state">
+                        <!-- Provider Switch in not-accessible state -->
+                        <template if:true={showProviderSwitch}>
+                            <div class="provider-switch-large" title="Switch email provider">
+                                <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                    <span class="provider-icon outlook-icon">O</span>
+                                    Outlook
+                                </button>
+                                <button class={gmailSwitchClass} onclick={handleProviderSwitch} data-provider="GMAIL">
+                                    <span class="provider-icon gmail-icon">G</span>
+                                    Gmail
+                                </button>
+                            </div>
+                        </template>
+                        <div class="lock-icon">🔒</div>
+                        <h2>Email Access Required</h2>
+                        <p>{notAccessibleMessage}</p>
+                        <div class="action-buttons">
+                            <a href={authenticationSettingsUrl} class="auth-link">🔐 Connect Email</a>
+                            <button class="retry-btn" onclick={handleRetryConnection}>🔄 Retry Connection</button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </template>
+
+        <!-- Loading Overlay -->
+        <div class={loadingOverlayClass}>
+            <div class="overlay-content">
+                <div class="spinner-large"></div>
+                <h2 class="overlay-title">{loadingMessage}</h2>
+                <p class="overlay-subtext">{loadingSubtext}</p>
+            </div>
+        </div>
+    </div>
+</template>

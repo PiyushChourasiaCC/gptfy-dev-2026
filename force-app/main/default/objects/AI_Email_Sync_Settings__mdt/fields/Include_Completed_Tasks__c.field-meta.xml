@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Include_Completed_Tasks__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, completed tasks from Microsoft To-Do will also be synced.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Include Completed Tasks</label>
+    <type>Checkbox</type>
+</CustomField>

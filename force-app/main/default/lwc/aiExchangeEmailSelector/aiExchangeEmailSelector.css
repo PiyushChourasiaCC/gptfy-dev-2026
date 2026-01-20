@@ -1,0 +1,970 @@
+.exchange-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    position: relative;
+    min-height: 500px;
+    font-family: 'Salesforce Sans', Arial, sans-serif;
+}
+
+/* Header */
+.header-section {
+    background: linear-gradient(135deg, #7B68EE 0%, #6A5ACD 100%);
+    color: white;
+    padding: 0.75rem 2rem;
+}
+
+.title-area h1 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+}
+
+.gptfy-logo {
+    height: 28px;
+    width: 28px;
+    vertical-align: middle;
+}
+
+@keyframes wiggle {
+
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+
+    25% {
+        transform: rotate(-10deg);
+    }
+
+    75% {
+        transform: rotate(10deg);
+    }
+}
+
+.subtitle {
+    opacity: 0.9;
+    margin-top: 0.25rem;
+    font-size: 0.85rem;
+}
+
+/* Email Address at Top */
+.user-email-label-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    opacity: 0.85;
+    margin-bottom: 0.25rem;
+}
+
+.user-email-label-top .email-text {
+    font-weight: 500;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stats-area {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    min-width: 80px;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Action Bar */
+.action-bar {
+    padding: 1rem 2rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+/* Slim Action Bar */
+.action-bar.slim {
+    padding: 0.5rem 1rem;
+    gap: 0.75rem;
+}
+
+.action-bar.slim .search-input {
+    padding: 0.35rem 1rem 0.35rem 2.2rem;
+    font-size: 0.85rem;
+}
+
+.action-bar.slim .filters-container button {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+/* Toolbar Right Section */
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.sync-time {
+    font-size: 0.75rem;
+    color: #706e6b;
+    white-space: nowrap;
+}
+
+/* Provider Switch */
+.provider-switch {
+    display: flex;
+    background: #e5e5e5;
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.provider-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    color: #706e6b;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.provider-btn:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.provider-btn.active {
+    background: white;
+    color: #7B68EE;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Provider Icons */
+.provider-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+}
+
+.gmail-icon {
+    background: linear-gradient(135deg, #EA4335, #FBBC05, #34A853, #4285F4);
+    background-size: 200% 200%;
+}
+
+.outlook-icon {
+    background: #0078D4;
+}
+
+.search-container {
+    position: relative;
+    flex: 1;
+    max-width: 500px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #706e6b;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.5rem 1rem 0.5rem 2.5rem;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.search-input:focus {
+    border-color: #7B68EE;
+    outline: none;
+    box-shadow: 0 0 0 1px #7B68EE;
+}
+
+.filters-container {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filters-container button {
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    border: 1px solid #dddbda;
+    background: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+}
+
+.filters-container button.active {
+    background: #7B68EE;
+    color: white;
+    border-color: #7B68EE;
+}
+
+.refresh-btn {
+    background: white;
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.refresh-btn:hover {
+    background: #f3f2f2;
+    transform: translateY(-1px);
+}
+
+/* Email List */
+.email-list-container {
+    position: relative;
+    min-height: 400px;
+}
+
+.email-row {
+    display: grid;
+    grid-template-columns: 40px 50px 1fr 200px 120px 80px;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f3f2f2;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.email-row:hover {
+    background: #f8f9ff;
+    border-left: 3px solid #7B68EE;
+    padding-left: calc(1rem - 3px);
+}
+
+.email-row.unread {
+    background: #fafbff;
+}
+
+.email-row.unread .subject-text {
+    font-weight: 700;
+}
+
+.col-avatar .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.col-content {
+    padding: 0 1rem;
+    overflow: hidden;
+}
+
+.subject-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.subject-text {
+    color: #333;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.preview-text {
+    color: #666;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.badge.important {
+    background: #FFEBEE;
+    color: #F44336;
+}
+
+.badge.attachment {
+    background: #F3F0FF;
+    color: #7B68EE;
+}
+
+.col-sender {
+    font-size: 0.9rem;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.col-time {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.quick-btn {
+    opacity: 0;
+    background: #7B68EE;
+    color: white;
+    border: none;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.email-row:hover .quick-btn {
+    opacity: 1;
+}
+
+.quick-btn:hover {
+    transform: scale(1.05);
+}
+
+/* Selection Bar */
+.selection-bar {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(150%);
+    background: #7B68EE;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 50px;
+    box-shadow: 0 8px 24px rgba(123, 104, 238, 0.4);
+    z-index: 1000;
+    transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.selection-bar.active {
+    transform: translateX(-50%) translateY(0);
+}
+
+.selection-content {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.count-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-right: 0.5rem;
+}
+
+.import-btn {
+    background: white;
+    color: #7B68EE;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.import-btn:hover {
+    transform: scale(1.05);
+}
+
+/* AI Sync Button - Special styling */
+.ai-sync-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.ai-sync-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.clear-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 25px;
+    cursor: pointer;
+}
+
+.clear-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.loading-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.overlay-content {
+    text-align: center;
+}
+
+.spinner-large {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #7B68EE;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.overlay-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.overlay-subtext {
+    color: #666;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    border-top: 1px solid #f3f2f2;
+}
+
+.page-controls button {
+    background: white;
+    border: 1px solid #dddbda;
+    padding: 0.4rem 1rem;
+    margin-left: 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Split View Layout */
+.main-content {
+    display: flex;
+    height: 600px;
+    /* Fixed height for scrolling */
+    position: relative;
+    overflow: hidden;
+}
+
+.email-panel {
+    flex: 6;
+    /* 60% */
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.association-panel {
+    flex: 4;
+    /* 40% */
+    background: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+}
+
+/* Responsive: Stack on smaller screens */
+@media (max-width: 1200px) {
+    .main-content {
+        flex-direction: column;
+        height: auto;
+        min-height: 600px;
+    }
+
+    .email-panel {
+        flex: none;
+        height: 500px;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .association-panel {
+        flex: none;
+        height: 400px;
+    }
+}
+
+/* Email List Container Override */
+.email-list-container {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+    /* Important for flex scrolling */
+}
+
+/* Association Panel Styles */
+.association-header {
+    padding: 1rem;
+    background: white;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.association-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.association-content {
+    padding: 1rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.section-header {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #666;
+    text-transform: uppercase;
+    margin: 1.5rem 0 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-header:first-child {
+    margin-top: 0;
+}
+
+/* Smart Match Card */
+.smart-match-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s;
+}
+
+.smart-match-card:hover {
+    border-color: #7B68EE;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.match-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.match-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.match-details h3 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.match-details p {
+    font-size: 0.8rem;
+    color: #666;
+    margin: 0;
+}
+
+.confidence-badge {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    background: #E8F5E9;
+    color: #2E7D32;
+    margin-left: 0.5rem;
+}
+
+.add-btn {
+    background: white;
+    border: 1px solid #7B68EE;
+    color: #7B68EE;
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.add-btn:hover {
+    background: #7B68EE;
+    color: white;
+}
+
+/* Recent Records List */
+.recent-record-item {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.recent-record-item:hover {
+    background: white;
+}
+
+.record-icon {
+    margin-right: 0.75rem;
+}
+
+.record-info {
+    flex: 1;
+}
+
+.record-name {
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.record-meta {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+/* Association Badges in Email Row */
+.association-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.badge-account {
+    background-color: #E3F2FD;
+    /* Light Blue */
+    color: #1565C0;
+    border-color: #BBDEFB;
+}
+
+.badge-opportunity {
+    background-color: #F3E5F5;
+    /* Light Purple */
+    color: #7B1FA2;
+    border-color: #E1BEE7;
+}
+
+.badge-case {
+    background-color: #FFF3E0;
+    /* Light Orange */
+    color: #E65100;
+    border-color: #FFE0B2;
+}
+
+.badge-contact {
+    background-color: #E8F5E9;
+    /* Light Green */
+    color: #2E7D32;
+    border-color: #C8E6C9;
+}
+
+.badge-default {
+    background-color: #F5F5F5;
+    /* Light Grey */
+    color: #616161;
+    border-color: #E0E0E0;
+}
+
+/* Imported Email Row Styling */
+.email-row.imported {
+    background: #f8fff8;
+    cursor: default;
+}
+
+.email-row.imported:hover {
+    background: #f0fff0;
+    border-left: 3px solid #2e844a;
+    padding-left: calc(1rem - 3px);
+}
+
+.email-row.imported .col-checkbox input[type="checkbox"] {
+    cursor: not-allowed;
+}
+
+/* Imported Badge Styling */
+.badge.imported {
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    border-color: #C8E6C9;
+}
+
+/* Already Imported Indicator */
+.import-status {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    color: #4CAF50;
+}
+
+/* User Email Label */
+.user-email-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.email-text {
+    font-weight: 500;
+}
+
+/* Compact Mode - for Highlight Panel */
+.compact-header {
+    padding: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #7B68EE 0%, #6A5ACD 100%);
+    color: white;
+}
+
+.compact-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.gptfy-logo-compact {
+    height: 36px;
+    width: 36px;
+    border-radius: 50%;
+}
+
+.compact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.compact-email {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.compact-stats {
+    font-size: 0.75rem;
+    opacity: 0.9;
+}
+
+/* Loading Access State - centered spinner when checking access */
+.loading-access-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    padding: 4rem 2rem;
+    text-align: center;
+    background: white;
+    border-radius: 0 0 8px 8px;
+}
+
+.loading-text {
+    margin-top: 1rem;
+    color: #666;
+    text-align: center;
+}
+
+/* Not Accessible State */
+.not-accessible-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    text-align: center;
+    background: white;
+    border-radius: 0 0 8px 8px;
+}
+
+.lock-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.not-accessible-state h2 {
+    margin: 0 0 0.5rem;
+    color: #181818;
+}
+
+.not-accessible-state p {
+    max-width: 400px;
+    margin-bottom: 1.5rem;
+    color: #706e6b;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.auth-link {
+    background: #7B68EE;
+    color: white;
+    padding: 0.6rem 1.2rem;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+}
+
+.auth-link:hover {
+    background: #6A5ACD;
+    transform: translateY(-1px);
+}
+
+.retry-btn {
+    background: white;
+    color: #7B68EE;
+    border: 1px solid #7B68EE;
+    padding: 0.6rem 1.2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.retry-btn:hover {
+    background: #f8f9ff;
+}
+
+/* Provider Switch Large (for not-accessible state) */
+.provider-switch-large {
+    display: flex;
+    background: #e5e5e5;
+    border-radius: 8px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 1.5rem;
+}
+
+.provider-switch-large .provider-btn {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+}
+
+.provider-switch-large .provider-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+}

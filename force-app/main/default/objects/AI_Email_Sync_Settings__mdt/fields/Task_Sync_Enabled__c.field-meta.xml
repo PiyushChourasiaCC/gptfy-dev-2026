@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Task_Sync_Enabled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, syncs Microsoft To-Do tasks to Salesforce Task records.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Task Sync Enabled</label>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Use_Shared_Activities__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, synced emails create Tasks with TaskRelation records instead of EmailMessage records. This enables multi-user visibility for CC&apos;d recipients.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Use Shared Activities</label>
+    <type>Checkbox</type>
+</CustomField>

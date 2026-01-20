@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ApexTestSuite xmlns="http://soap.sforce.com/2006/04/metadata">
+    <testClassName>AddCardControllerTest</testClassName>
+    <testClassName>AICockpitControllerTest</testClassName>
+    <testClassName>AICrossObjectFilterControllerTest</testClassName>
+    <testClassName>AICrossObjectFilterServiceTest</testClassName>
+    <testClassName>AIDataExtractionCloningControllerTest</testClassName>
+    <testClassName>AIDataExtractionControllerTest</testClassName>
+    <testClassName>AIDataExtractionDetailTriggerHandlerTest</testClassName>
+    <testClassName>AIExtractionFieldMappingControllerTest</testClassName>
+    <testClassName>AIJsonGenerationTest</testClassName>
+    <testClassName>AIOrgWideSetupControllerTest</testClassName>
+    <testClassName>AIPostInstallHandlerTest</testClassName>
+    <testClassName>AIPromptCloningControllerTest</testClassName>
+    <testClassName>AIPromptComponentControllerTest</testClassName>
+    <testClassName>AIPromptComponentTriggerHandlerTest</testClassName>
+    <testClassName>AIPromptControllerTest</testClassName>
+    <testClassName>AIPromptDeactivateControllerTest</testClassName>
+    <testClassName>AIPromptImportControllerTest</testClassName>
+    <testClassName>AIPromptProcessingInvokableTest</testClassName>
+    <testClassName>AIPromptProcessingWebServiceTest</testClassName>
+    <testClassName>AIPromptResponseProcessingInvokableTest</testClassName>
+    <testClassName>AIPromptSchedulerTest</testClassName>
+    <testClassName>AIRetentionSchedulerTest</testClassName>
+    <testClassName>AISalesforceExtensionControllerTest</testClassName>
+    <testClassName>AISchedulerOverrideControllerTest</testClassName>
+    <testClassName>CatalogControllerTest</testClassName>
+    <testClassName>ChatGPTUtillsTest</testClassName>
+    <testClassName>DataSourceControllerTest</testClassName>
+    <testClassName>FLSCheckTest</testClassName>
+    <testClassName>GPTfyConsoleControllerTest</testClassName>
+    <testClassName>GPTfyExceptionTest</testClassName>
+    <testClassName>MetadataServiceTest</testClassName>
+</ApexTestSuite>

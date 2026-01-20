@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#7C5CFF</headerColor>
+        <logo>GPTfy</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>GPTfy Workspace Sync</label>
+    <navType>Standard</navType>
+    <tabs>Workspace_Authentication</tabs>
+    <tabs>AI_Mail_Sync</tabs>
+    <tabs>AI_Calendar_Event_Selector</tabs>
+    <tabs>AI_Task_Selector</tabs>
+    <tabs>AI_Workspace_Sync_Scheduler</tabs>
+    <tabs>AI_Workspace_Sync_Log__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

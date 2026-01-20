@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Exclude_Public_Domains__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When enabled, emails from public email domains (gmail.com, yahoo.com, etc.) will be excluded from automatic lead creation. The email will still be synced but no lead will be auto-created for personal email addresses.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Exclude Public Domains</label>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ConnectedApp xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>sohit@cloudcompliance.app</contactEmail>
+    <label>AWSJWTConnectedApp</label>
+    <oauthConfig>
+        <callbackUrl>https://pettest.auth.us-east-1.amazoncognito.com/oauth2/authorize?response_type=token&amp;client_id=jih3117c1kjhrf7rtvsqp3lrn&amp;redirect_uri=https://localhost&amp;scope=aws.cognito.signin.user.admin</callbackUrl>
+        <certificate>MIIEZzCCA0+gAwIBAgIOAZHrKW/7AAAAAA5N9cYwDQYJKoZIhvcNAQELBQAwezETMBEGA1UEAwwKdGVzdEF3c0p3dDEYMBYGA1UECwwPMDBEOGQwMDAwMEFXQU9RMRcwFQYDVQQKDA5TYWxlc2ZvcmNlLmNvbTEWMBQGA1UEBwwNU2FuIEZyYW5jaXNjbzELMAkGA1UECAwCQ0ExDDAKBgNVBAYTA1VTQTAeFw0yNDA5MTMxMTM0MDdaFw0yNTA5MTMwMDAwMDBaMHsxEzARBgNVBAMMCnRlc3RBd3NKd3QxGDAWBgNVBAsMDzAwRDhkMDAwMDBBV0FPUTEXMBUGA1UECgwOU2FsZXNmb3JjZS5jb20xFjAUBgNVBAcMDVNhbiBGcmFuY2lzY28xCzAJBgNVBAgMAkNBMQwwCgYDVQQGEwNVU0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDl1Oa0mOiXu/qKPtVgBVjoS5h4t73e4txKGkYoxAVIriZhT3SQrapAJSMKWvHj+jZD0bHOZwrcbR3aTgslx6OXJyGmbEAU8ArwU8FGim/mR3aZZG2teCXefij3TXDVblEVs925E0cQKJX+I7s4ZoEpkOsjdd9Hwpek87RmJrLc3+surfqKv9NTbRbHo+ykmOa7clsrrpwl/GP0PRrfy9zIpeT95cupBcwTkS977ehl8GIhsrYvIGfeC272fEsM3mWwUtkclycZIYtqr/0MO8nk41OJAuQGa5Cwwlqko15nIrLX57AklGFyQPZaia9AdcmbZva2rK++d2GDoYM0t9s7AgMBAAGjgegwgeUwHQYDVR0OBBYEFIqcx1r42GixImxH6oDouwPzi+luMA8GA1UdEwEB/wQFMAMBAf8wgbIGA1UdIwSBqjCBp4AUipzHWvjYaLEibEfqgOi7A/OL6W6hf6R9MHsxEzARBgNVBAMMCnRlc3RBd3NKd3QxGDAWBgNVBAsMDzAwRDhkMDAwMDBBV0FPUTEXMBUGA1UECgwOU2FsZXNmb3JjZS5jb20xFjAUBgNVBAcMDVNhbiBGcmFuY2lzY28xCzAJBgNVBAgMAkNBMQwwCgYDVQQGEwNVU0GCDgGR6ylv+wAAAAAOTfXGMA0GCSqGSIb3DQEBCwUAA4IBAQApSoOgIFLzaTOUhuSx9xp3ICJequ9CLrtTUy3qDHoJqn2PPnl8eeEJ6dhouI2btFkyWxGkzNiUlvMYgqNKHa8oq/18ewvlYpHJ9LmLIemEOHCbgocn6S1x6V1VmhiFqZFZot4JqC6lKvy5yoDRW+HvpjXBCjrV6BF4fAbptqh3xYgbYyFV42tuYes4oNDTtBXBtXydFCb8mxboHyxXmSo2cQTFaPxmCooY9lxsjQeOIyHebxdOUOgoFTUCcs699QZHn7OlzhqhFFZXRJ57B7cUvjhq1LuHnQn678ZanfxkECqzfv1QxvZy0hY0bXSkmah9DBRoTE/Laumz6tYTd2Sw</certificate>
+        <consumerKey>3MVG9DREgiBqN9Wm6Ijt1z8hL..rACUuis9vq6vOi7rKQ8sORLRptcqXV5ds1Kxu1DBu1koU2z39_w7fWhWLD</consumerKey>
+        <isAdminApproved>false</isAdminApproved>
+        <isClientCredentialEnabled>false</isClientCredentialEnabled>
+        <isCodeCredentialEnabled>false</isCodeCredentialEnabled>
+        <isCodeCredentialPostOnly>false</isCodeCredentialPostOnly>
+        <isConsumerSecretOptional>false</isConsumerSecretOptional>
+        <isIntrospectAllTokens>false</isIntrospectAllTokens>
+        <isNamedUserJwtEnabled>false</isNamedUserJwtEnabled>
+        <isPkceRequired>true</isPkceRequired>
+        <isRefreshTokenRotationEnabled>false</isRefreshTokenRotationEnabled>
+        <isSecretRequiredForRefreshToken>true</isSecretRequiredForRefreshToken>
+        <isSecretRequiredForTokenExchange>false</isSecretRequiredForTokenExchange>
+        <isTokenExchangeEnabled>false</isTokenExchangeEnabled>
+        <scopes>Basic</scopes>
+        <scopes>Api</scopes>
+        <scopes>RefreshToken</scopes>
+    </oauthConfig>
+    <oauthPolicy>
+        <ipRelaxation>ENFORCE</ipRelaxation>
+        <isTokenExchangeFlowEnabled>false</isTokenExchangeFlowEnabled>
+        <refreshTokenPolicy>infinite</refreshTokenPolicy>
+    </oauthPolicy>
+</ConnectedApp>

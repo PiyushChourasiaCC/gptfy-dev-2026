@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Lead_Auto_Create_Enabled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, automatically creates a Lead for unmatched email addresses that don&apos;t have a Contact or Lead record</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Lead Auto-Create Enabled</label>
+    <type>Checkbox</type>
+</CustomField>

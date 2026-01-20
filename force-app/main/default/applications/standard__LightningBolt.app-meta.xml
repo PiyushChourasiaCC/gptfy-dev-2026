@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>LightningBolt</label>
+    <navType>Standard</navType>
+    <tabs>standard-LightningBoltHome</tabs>
+    <tabs>Exception_Log__c</tabs>
+    <tabs>Bot_Configuration__c</tabs>
+    <tabs>ExternalCase__x</tabs>
+    <tabs>DEPARTMENT__x</tabs>
+    <tabs>AI_Canvas_Template__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

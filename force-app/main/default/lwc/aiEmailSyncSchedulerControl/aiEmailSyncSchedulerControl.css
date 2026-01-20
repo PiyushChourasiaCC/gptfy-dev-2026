@@ -1,0 +1,68 @@
+/* Status badge styling */
+.slds-badge_success {
+    background-color: #2e844a;
+    color: #fff;
+}
+
+.slds-badge_lightest {
+    background-color: #ecebea;
+    color: #514f4d;
+}
+
+/* Section title styling */
+.slds-section__title.slds-theme_shade {
+    background-color: #f3f3f3;
+    border-radius: 0.25rem;
+    padding: 0.5rem 0;
+}
+
+/* Form layout - 2 column grid */
+.slds-form {
+    display: block;
+}
+
+.slds-form__row {
+    display: flex;
+    margin-bottom: 0;
+}
+
+.slds-form__item {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    min-width: 0;
+}
+
+/* Form element styling */
+.slds-form-element_readonly .slds-form-element__label {
+    color: #706e6b;
+    font-size: 0.75rem;
+    margin-bottom: 0.125rem;
+}
+
+.slds-form-element_readonly .slds-form-element__static {
+    font-size: 0.8125rem;
+    color: #181818;
+}
+
+/* Section content padding */
+.slds-section__content {
+    padding: 0.5rem 0;
+}
+
+/* Info box styling */
+.slds-box.slds-theme_default {
+    background-color: #f3f3f3;
+    border: 1px solid #dddbda;
+}
+
+/* Make datatable expand to full width */
+lightning-datatable {
+    display: block;
+    width: 100%;
+}
+
+/* Remove card body padding constraints for tabs */
+:host {
+    display: block;
+    width: 100%;
+}

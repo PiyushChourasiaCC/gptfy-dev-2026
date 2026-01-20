@@ -1,0 +1,242 @@
+<template>
+    <lightning-card title="Workspace Authentication" icon-name="standard:connected_apps">
+        
+        <!-- Provider Tabs -->
+        <lightning-tabset active-tab-value={selectedProvider} onselect={handleProviderSelect}>
+            
+            <!-- Outlook Tab -->
+            <lightning-tab label="Outlook" value="Outlook" icon-name="standard:email">
+                <div class="slds-card__body slds-card__body_inner">
+                    
+                    <!-- Loading Spinner -->
+                    <template if:true={isLoadingOutlook}>
+                        <div class="slds-align_absolute-center slds-p-around_large">
+                            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    
+                    <!-- Outlook Content -->
+                    <template if:false={isLoadingOutlook}>
+                        
+                        <!-- Outlook Profile Details (when connected) -->
+                        <template if:true={outlookConnected}>
+                            <div class="slds-box slds-box_small slds-m-bottom_medium">
+                                <h3 class="slds-text-heading_small slds-m-bottom_small">
+                                    <lightning-icon icon-name="standard:user" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Outlook Account Details
+                                </h3>
+                                
+                                <!-- Profile Details -->
+                                <template if:true={showOutlookProfile}>
+                                    <dl class="slds-dl_horizontal">
+                                        <template if:true={outlookDisplayName}>
+                                            <dt class="slds-dl_horizontal__label">
+                                                <p class="slds-truncate slds-text-body_small">Display Name:</p>
+                                            </dt>
+                                            <dd class="slds-dl_horizontal__detail">
+                                                <p class="slds-truncate slds-text-body_regular">{outlookDisplayName}</p>
+                                            </dd>
+                                        </template>
+                                        
+                                        <template if:true={outlookEmail}>
+                                            <dt class="slds-dl_horizontal__label">
+                                                <p class="slds-truncate slds-text-body_small">Email:</p>
+                                            </dt>
+                                            <dd class="slds-dl_horizontal__detail">
+                                                <p class="slds-truncate slds-text-body_regular">{outlookEmail}</p>
+                                            </dd>
+                                        </template>
+                                        
+                                        <template if:true={outlookJobTitle}>
+                                            <dt class="slds-dl_horizontal__label">
+                                                <p class="slds-truncate slds-text-body_small">Job Title:</p>
+                                            </dt>
+                                            <dd class="slds-dl_horizontal__detail">
+                                                <p class="slds-truncate slds-text-body_regular">{outlookJobTitle}</p>
+                                            </dd>
+                                        </template>
+                                    </dl>
+                                </template>
+                                
+                                <!-- Profile Error -->
+                                <template if:true={outlookProfileError}>
+                                    <div class="slds-box slds-box_x-small slds-theme_error">
+                                        <p class="slds-text-body_small">
+                                            <lightning-icon icon-name="utility:error" size="xx-small" variant="error" class="slds-m-right_xx-small"></lightning-icon>
+                                            {outlookProfileError}
+                                        </p>
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Connected Actions -->
+                            <div class="slds-align_absolute-center slds-p-vertical_large">
+                                <div class="slds-text-align_center">
+                                    <p class="slds-text-body_regular slds-m-bottom_medium">
+                                        Your Outlook account is connected and ready to use.
+                                    </p>
+                                    <div class="button-group">
+                                        <lightning-button 
+                                            variant="brand" 
+                                            label="Re-Connect Outlook" 
+                                            onclick={handleOutlookReconnect}
+                                            icon-name="utility:refresh"
+                                            class="slds-m-right_small">
+                                        </lightning-button>
+                                        <lightning-button 
+                                            variant="destructive" 
+                                            label="Disconnect Outlook" 
+                                            onclick={handleOutlookDisconnect}
+                                            icon-name="utility:disconnect">
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- Not Connected State -->
+                        <template if:false={outlookConnected}>
+                            <div class="slds-align_absolute-center slds-p-vertical_large">
+                                <div class="slds-text-align_center">
+                                    <p class="slds-text-body_regular slds-m-bottom_medium">
+                                        Connect your Microsoft Outlook account to enable email synchronization and workspace features.
+                                    </p>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Connect Outlook Account" 
+                                        onclick={handleOutlookConnect}
+                                        icon-name="utility:connected_apps">
+                                    </lightning-button>
+                                </div>
+                            </div>
+                        </template>
+                        
+                    </template>
+                </div>
+            </lightning-tab>
+            
+            <!-- Gmail Tab -->
+            <lightning-tab label="Gmail" value="Gmail" icon-name="standard:email">
+                <div class="slds-card__body slds-card__body_inner">
+                    
+                    <!-- Loading Spinner -->
+                    <template if:true={isLoadingGmail}>
+                        <div class="slds-align_absolute-center slds-p-around_large">
+                            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    
+                    <!-- Gmail Content -->
+                    <template if:false={isLoadingGmail}>
+                        
+                        <!-- Gmail Profile Details (when connected) -->
+                        <template if:true={gmailConnected}>
+                            <div class="slds-box slds-box_small slds-m-bottom_medium">
+                                <h3 class="slds-text-heading_small slds-m-bottom_small">
+                                    <lightning-icon icon-name="standard:user" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                    Gmail Account Details
+                                </h3>
+                                
+                                <!-- Profile Details -->
+                                <template if:true={showGmailProfile}>
+                                    <dl class="slds-dl_horizontal">
+                                        <template if:true={gmailDisplayName}>
+                                            <dt class="slds-dl_horizontal__label">
+                                                <p class="slds-truncate slds-text-body_small">Display Name:</p>
+                                            </dt>
+                                            <dd class="slds-dl_horizontal__detail">
+                                                <p class="slds-truncate slds-text-body_regular">{gmailDisplayName}</p>
+                                            </dd>
+                                        </template>
+                                        
+                                        <template if:true={gmailEmail}>
+                                            <dt class="slds-dl_horizontal__label">
+                                                <p class="slds-truncate slds-text-body_small">Email:</p>
+                                            </dt>
+                                            <dd class="slds-dl_horizontal__detail">
+                                                <p class="slds-truncate slds-text-body_regular">{gmailEmail}</p>
+                                            </dd>
+                                        </template>
+                                    </dl>
+                                </template>
+                                
+                                <!-- Profile Error -->
+                                <template if:true={gmailProfileError}>
+                                    <div class="slds-box slds-box_x-small slds-theme_error">
+                                        <p class="slds-text-body_small">
+                                            <lightning-icon icon-name="utility:error" size="xx-small" variant="error" class="slds-m-right_xx-small"></lightning-icon>
+                                            {gmailProfileError}
+                                        </p>
+                                    </div>
+                                </template>
+                            </div>
+                            
+                            <!-- Connected Actions -->
+                            <div class="slds-align_absolute-center slds-p-vertical_large">
+                                <div class="slds-text-align_center">
+                                    <p class="slds-text-body_regular slds-m-bottom_medium">
+                                        Your Gmail account is connected and ready to use.
+                                    </p>
+                                    <div class="button-group">
+                                        <lightning-button 
+                                            variant="brand" 
+                                            label="Re-Connect Gmail" 
+                                            onclick={handleGmailReconnect}
+                                            icon-name="utility:refresh"
+                                            class="slds-m-right_small">
+                                        </lightning-button>
+                                        <lightning-button 
+                                            variant="destructive" 
+                                            label="Disconnect Gmail" 
+                                            onclick={handleGmailDisconnect}
+                                            icon-name="utility:disconnect">
+                                        </lightning-button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- Not Connected State -->
+                        <template if:false={gmailConnected}>
+                            <div class="slds-align_absolute-center slds-p-vertical_large">
+                                <div class="slds-text-align_center">
+                                    <p class="slds-text-body_regular slds-m-bottom_medium">
+                                        Connect your Gmail account to enable email synchronization and workspace features.
+                                    </p>
+                                    <lightning-button 
+                                        variant="brand" 
+                                        label="Connect Gmail Account" 
+                                        onclick={handleGmailConnect}
+                                        icon-name="utility:connected_apps">
+                                    </lightning-button>
+                                    
+                                    <!-- Configuration Notice -->
+                                    <div class="slds-box slds-box_x-small slds-theme_warning slds-m-top_medium">
+                                        <p class="slds-text-body_small">
+                                            <lightning-icon icon-name="utility:warning" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                            Note: Gmail integration requires configuration of Google OAuth credentials.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                    </template>
+                </div>
+            </lightning-tab>
+            
+        </lightning-tabset>
+        
+        <!-- Help Text -->
+        <div slot="footer">
+            <div class="slds-box slds-box_x-small slds-theme_info">
+                <p class="slds-text-body_small">
+                    <lightning-icon icon-name="utility:info" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                    These connections enable secure access to your emails and calendar. 
+                    Your credentials are encrypted and stored securely.
+                </p>
+            </div>
+        </div>
+        
+    </lightning-card>
+</template>

@@ -1,0 +1,199 @@
+<template>
+    <div class="calendar-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-content">
+                <div class="title-area">
+                    <h1 class="slds-text-heading_medium">
+                        <img src={logoUrl} alt="GPTfy" class="gptfy-logo" onerror={handleLogoError} />
+                        {calendarTitle}
+                    </h1>
+                </div>
+                <div class="stats-area">
+                    <div class="stat-card">
+                        <span class="stat-value">{totalEvents}</span>
+                        <span class="stat-label">Events</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">{importedCount}</span>
+                        <span class="stat-label">Imported</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <template if:true={isCalendarAccessible}>
+            <div class="main-content">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="search-container">
+                        <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+                        <input type="text" placeholder="Search events..." value={searchKey} oninput={handleSearch} class="search-input" />
+                    </div>
+                    <div class="filters-container">
+                        <button class={past7DaysFilterClass} onclick={handleRangeChange} data-range="past7Days">
+                            📅 Past 7 Days
+                        </button>
+                        <button class={thisWeekFilterClass} onclick={handleRangeChange} data-range="thisWeek">
+                            📆 This Week
+                        </button>
+                        <button class={nextWeekFilterClass} onclick={handleRangeChange} data-range="nextWeek">
+                            🗓️ Next Week
+                        </button>
+                        <button class={thisMonthFilterClass} onclick={handleRangeChange} data-range="thisMonth">
+                            📋 This Month
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <template if:true={showProviderSwitch}>
+                            <div class="provider-switch" title="Switch calendar provider">
+                                <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                    <span class="provider-icon outlook-icon">O</span>
+                                    Outlook
+                                </button>
+                                <button class={gmailSwitchClass} onclick={handleProviderSwitch} data-provider="GOOGLE_CALENDAR">
+                                    <span class="provider-icon gmail-icon">G</span>
+                                    Google
+                                </button>
+                            </div>
+                        </template>
+                        <button class="refresh-btn" onclick={handleRefresh} title="Refresh Calendar" disabled={isLoading}>
+                            <span class="refresh-icon">🔄</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Event List -->
+                <div class="event-list-container">
+                    <template if:true={isLoading}>
+                        <div class="spinner-container">
+                            <div class="spinner-large"></div>
+                            <p class="loading-text">Loading your calendar events...</p>
+                        </div>
+                    </template>
+
+                    <template if:false={isLoading}>
+                        <template if:true={hasEvents}>
+                            <div class="event-table">
+                                <template for:each={events} for:item="event">
+                                    <div key={event.eventId} class={event.rowClass} onclick={handleRowClick} data-event-id={event.eventId}>
+                                        <div class="col-checkbox">
+                                            <input type="checkbox" checked={event.selected} onclick={handleCheckboxClick} data-event-id={event.eventId} disabled={event.isImported} />
+                                        </div>
+                                        <div class="col-avatar">
+                                            <div class="avatar" style={event.avatarStyle}>
+                                                {event.initials}
+                                            </div>
+                                        </div>
+                                        <div class="col-content">
+                                            <div class="subject-line">
+                                                <span class="subject-text">{event.subject}</span>
+                                                <template if:true={event.isImported}>
+                                                    <template if:true={event.linkedRecordName}>
+                                                        <span class={event.linkedBadgeClass}>{event.linkedBadgeLabel}</span>
+                                                    </template>
+                                                    <template if:false={event.linkedRecordName}>
+                                                        <span class="badge imported">✓ Imported</span>
+                                                    </template>
+                                                </template>
+                                                <template if:true={event.isAllDay}>
+                                                    <span class="badge allday">All Day</span>
+                                                </template>
+                                                <template if:true={event.hasAttendees}>
+                                                    <span class="badge attendees">👥 {event.attendeeCount}</span>
+                                                </template>
+                                            </div>
+                                            <div class="preview-text">
+                                                <template if:true={event.location}>
+                                                    📍 {event.location}
+                                                </template>
+                                                <template if:true={event.attendeeEmails}>
+                                                    <template if:true={event.location}> • </template>
+                                                    {event.attendeeEmails}
+                                                </template>
+                                            </div>
+                                            <template if:true={event.meetingLink}>
+                                                <div class="meeting-link-row">
+                                                    <a href={event.meetingLink} target="_blank" onclick={handleMeetingLinkClick}>🎥 Join Meeting</a>
+                                                </div>
+                                            </template>
+                                        </div>
+                                        <div class="col-time">{event.formattedTime}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template if:false={hasEvents}>
+                            <div class="empty-state">
+                                <div class="empty-icon">📅</div>
+                                <h3>No Events Found</h3>
+                                <p>No calendar events found for the selected date range.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Floating Selection Bar -->
+            <div class={selectionBarClass}>
+                <div class="selection-content">
+                    <div class="selection-count">
+                        <span class="count-number">{selectedCount}</span>
+                        <span class="count-label">events selected</span>
+                    </div>
+                    <div class="selection-actions">
+                        <button class="import-btn" onclick={handleImportSelected} disabled={isImporting}>
+                            🚀 Import Selected
+                        </button>
+                        <button class="clear-btn" onclick={handleClearSelection}>Clear</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Not Accessible State -->
+        <template if:false={isCalendarAccessible}>
+            <!-- Loading state when checking access -->
+            <template if:true={isLoading}>
+                <div class="loading-access-state">
+                    <div class="spinner-large"></div>
+                    <p class="loading-text">Checking calendar access...</p>
+                </div>
+            </template>
+            <template if:false={isLoading}>
+                <div class="not-accessible-state">
+                    <!-- Provider Switch in not-accessible state -->
+                    <template if:true={showProviderSwitch}>
+                        <div class="provider-switch-large" title="Switch calendar provider">
+                            <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                <span class="provider-icon outlook-icon">O</span>
+                                Outlook
+                            </button>
+                            <button class={gmailSwitchClass} onclick={handleProviderSwitch} data-provider="GOOGLE_CALENDAR">
+                                <span class="provider-icon gmail-icon">G</span>
+                                Google
+                            </button>
+                        </div>
+                    </template>
+                    <div class="lock-icon">🔒</div>
+                    <h2>Calendar Access Required</h2>
+                    <p>{notAccessibleMessage}</p>
+                    <div class="action-buttons">
+                        <a href={authenticationSettingsUrl} class="auth-link">🔐 Connect Calendar</a>
+                        <button class="retry-btn" onclick={handleRefresh}>🔄 Retry Connection</button>
+                    </div>
+                </div>
+            </template>
+        </template>
+
+        <!-- Import Progress Overlay -->
+        <div class={loadingOverlayClass}>
+            <div class="overlay-content">
+                <div class="spinner-large"></div>
+                <h2 class="overlay-title">✨ Importing Events...</h2>
+                <p class="overlay-subtext">Creating Salesforce Event records with smart matching</p>
+            </div>
+        </div>
+    </div>
+</template>

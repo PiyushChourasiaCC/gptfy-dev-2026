@@ -1,0 +1,189 @@
+<template>
+    <div class="task-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="header-content">
+                <div class="title-area">
+                    <h1 class="slds-text-heading_medium">
+                        <img src={logoUrl} alt="GPTfy" class="gptfy-logo" onerror={handleLogoError} />
+                        {taskTitle}
+                    </h1>
+                </div>
+                <div class="stats-area">
+                    <div class="stat-card">
+                        <span class="stat-value">{totalTasks}</span>
+                        <span class="stat-label">Tasks</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-value">{importedCount}</span>
+                        <span class="stat-label">Imported</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <template if:true={isTaskAccessible}>
+            <div class="main-content">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <div class="search-container">
+                        <lightning-icon icon-name="utility:search" size="x-small" class="search-icon"></lightning-icon>
+                        <input type="text" placeholder="Search tasks..." value={searchKey} oninput={handleSearch} class="search-input" />
+                    </div>
+                    <div class="filters-container">
+                        <button class={pendingFilterClass} onclick={handleFilterChange} data-filter="pending">
+                            📋 Pending
+                        </button>
+                        <button class={allFilterClass} onclick={handleFilterChange} data-filter="all">
+                            📑 All Tasks
+                        </button>
+                        <button class={completedFilterClass} onclick={handleFilterChange} data-filter="completed">
+                            ✅ Completed
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <template if:true={showProviderSwitch}>
+                            <div class="provider-switch" title="Switch task provider">
+                                <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                    <span class="provider-icon outlook-icon">O</span>
+                                    Outlook
+                                </button>
+                                <button class={googleSwitchClass} onclick={handleProviderSwitch} data-provider="GOOGLE_TASKS">
+                                    <span class="provider-icon google-icon">G</span>
+                                    Google
+                                </button>
+                            </div>
+                        </template>
+                        <button class="refresh-btn" onclick={handleRefresh} title="Refresh Tasks" disabled={isLoading}>
+                            🔄
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Task List -->
+                <div class="task-list-container">
+                    <template if:true={isLoading}>
+                        <div class="spinner-container">
+                            <div class="spinner-large"></div>
+                            <p class="loading-text">Loading your tasks...</p>
+                        </div>
+                    </template>
+
+                    <template if:false={isLoading}>
+                        <template if:true={hasTasks}>
+                            <div class="task-table">
+                                <template for:each={filteredTasks} for:item="task">
+                                    <div key={task.taskId} class={task.rowClass} onclick={handleRowClick} data-task-id={task.taskId}>
+                                        <div class="col-checkbox">
+                                            <input type="checkbox" checked={task.selected} onclick={handleCheckboxClick} data-task-id={task.taskId} disabled={task.isImported} />
+                                        </div>
+                                        <div class="col-avatar">
+                                            <div class="avatar" style={task.avatarStyle}>
+                                                {task.initials}
+                                            </div>
+                                        </div>
+                                        <div class="col-content">
+                                            <div class="subject-line">
+                                                <span class="subject-text">{task.title}</span>
+                                                <template if:true={task.isImported}>
+                                                    <template if:true={task.linkedRecordId}>
+                                                        <a href={task.linkedRecordUrl} class={task.linkedBadgeClass} onclick={handleViewRecord} data-record-id={task.linkedRecordId}>{task.linkedBadgeLabel}</a>
+                                                    </template>
+                                                    <template if:false={task.linkedRecordId}>
+                                                        <span class="badge imported">✓ Imported</span>
+                                                    </template>
+                                                </template>
+                                                <template if:true={task.isHighPriority}>
+                                                    <span class="badge priority-high">🔥 HIGH</span>
+                                                </template>
+                                            </div>
+                                            <div class="preview-text">
+                                                <template if:true={task.listName}>
+                                                    <span class="list-name">📁 {task.listName}</span>
+                                                </template>
+                                                <template if:true={task.hasDueDate}>
+                                                    <span class={task.dueDateClass}>
+                                                        📅 Due: {task.formattedDueDate}
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div class="col-time">{task.formattedDueDate}</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template if:false={hasTasks}>
+                            <div class="empty-state">
+                                <div class="empty-icon">✅</div>
+                                <h3>No Tasks Found</h3>
+                                <p>No tasks found in Microsoft To-Do for the selected filter.</p>
+                            </div>
+                        </template>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Floating Selection Bar -->
+            <div class={selectionBarClass}>
+                <div class="selection-content">
+                    <div class="selection-count">
+                        <span class="count-number">{selectedCount}</span>
+                        <span class="count-label">tasks selected</span>
+                    </div>
+                    <div class="selection-actions">
+                        <button class="import-btn" onclick={handleImportSelected} disabled={isImporting}>
+                            🚀 Import Selected
+                        </button>
+                        <button class="clear-btn" onclick={handleClearSelection}>Clear</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Not Accessible State -->
+        <template if:false={isTaskAccessible}>
+            <!-- Loading state when checking access -->
+            <template if:true={isLoading}>
+                <div class="loading-access-state">
+                    <div class="spinner-large"></div>
+                    <p class="loading-text">Checking task access...</p>
+                </div>
+            </template>
+            <template if:false={isLoading}>
+                <div class="not-accessible-state">
+                    <!-- Provider Switch in not-accessible state -->
+                    <template if:true={showProviderSwitch}>
+                        <div class="provider-switch-large" title="Switch task provider">
+                            <button class={outlookSwitchClass} onclick={handleProviderSwitch} data-provider="MICROSOFT_GRAPH">
+                                <span class="provider-icon outlook-icon">O</span>
+                                Outlook
+                            </button>
+                            <button class={googleSwitchClass} onclick={handleProviderSwitch} data-provider="GOOGLE_TASKS">
+                                <span class="provider-icon google-icon">G</span>
+                                Google
+                            </button>
+                        </div>
+                    </template>
+                    <div class="lock-icon">🔒</div>
+                    <h2>Task Access Required</h2>
+                    <p>{notAccessibleMessage}</p>
+                    <div class="action-buttons">
+                        <a href={authenticationSettingsUrl} class="auth-link">🔐 Connect Tasks</a>
+                        <button class="retry-btn" onclick={handleRefresh}>🔄 Retry Connection</button>
+                    </div>
+                </div>
+            </template>
+        </template>
+
+        <!-- Import Progress Overlay -->
+        <div class={loadingOverlayClass}>
+            <div class="overlay-content">
+                <div class="spinner-large"></div>
+                <h2 class="overlay-title">✨ Importing Tasks...</h2>
+                <p class="overlay-subtext">Creating Salesforce Task records</p>
+            </div>
+        </div>
+    </div>
+</template>

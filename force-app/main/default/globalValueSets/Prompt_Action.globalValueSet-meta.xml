@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Update Field</fullName>
+        <default>false</default>
+        <label>Update Field</label>
+    </customValue>
+    <customValue>
+        <fullName>Create Record</fullName>
+        <default>false</default>
+        <label>Create Record</label>
+    </customValue>
+    <customValue>
+        <fullName>Invoke Flow</fullName>
+        <default>false</default>
+        <label>Invoke Flow</label>
+    </customValue>
+    <customValue>
+        <fullName>Invoke Apex</fullName>
+        <default>false</default>
+        <label>Invoke Apex</label>
+    </customValue>
+    <customValue>
+        <fullName>Open a Form</fullName>
+        <default>false</default>
+        <label>Open a Form</label>
+    </customValue>
+    <masterLabel>Prompt Action</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

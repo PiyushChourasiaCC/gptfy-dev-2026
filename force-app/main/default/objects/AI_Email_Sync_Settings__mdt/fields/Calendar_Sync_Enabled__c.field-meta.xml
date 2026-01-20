@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Calendar_Sync_Enabled__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Enable automatic calendar sync alongside email sync</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>When enabled, calendar events will be automatically synced during each scheduled sync run</inlineHelpText>
+    <label>Calendar Sync Enabled</label>
+    <type>Checkbox</type>
+</CustomField>

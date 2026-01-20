@@ -1,0 +1,444 @@
+<template>
+    <!-- Loading Spinner -->
+    <template lwc:if={isLoading}>
+        <div class="slds-align_absolute-center slds-p-around_large">
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </div>
+    </template>
+
+    <!-- Error Message -->
+    <template lwc:if={error}>
+        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-around_medium" role="alert">
+            <lightning-icon icon-name="utility:error" size="x-small" variant="inverse" class="slds-m-right_x-small"></lightning-icon>
+            <span>{error}</span>
+        </div>
+    </template>
+
+    <!-- Main Content -->
+    <template lwc:if={showContent}>
+        <lightning-card title="Email Sync Scheduler" icon-name="standard:flow">
+            <!-- Header Actions -->
+            <div slot="actions">
+                <lightning-button-group>
+                    <template lwc:if={showStartButton}>
+                        <lightning-button
+                            variant="brand"
+                            label="Start Scheduler"
+                            icon-name="utility:play"
+                            onclick={handleStart}
+                            disabled={isLoading}>
+                        </lightning-button>
+                    </template>
+                    <template lwc:if={showStopButton}>
+                        <lightning-button
+                            variant="destructive"
+                            label="Stop Scheduler"
+                            icon-name="utility:stop"
+                            onclick={handleStop}
+                            disabled={isLoading}>
+                        </lightning-button>
+                    </template>
+                    <lightning-button
+                        variant="neutral"
+                        label="Run Now"
+                        icon-name="utility:sync"
+                        onclick={handleRunNow}
+                        disabled={isLoading}>
+                    </lightning-button>
+                    <lightning-button-icon
+                        icon-name="utility:refresh"
+                        alternative-text="Refresh"
+                        title="Refresh"
+                        onclick={handleRefresh}
+                        disabled={isLoading}>
+                    </lightning-button-icon>
+                </lightning-button-group>
+            </div>
+
+            <!-- Highlight Panel -->
+            <div class="slds-p-horizontal_medium slds-p-bottom_small slds-border_bottom">
+                <lightning-layout multiple-rows="true">
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Status</p>
+                        <lightning-badge label={statusLabel} class={statusBadgeClass}></lightning-badge>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Frequency</p>
+                        <p>{frequencyLabel}</p>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Next Run</p>
+                        <p>
+                            <template lwc:if={nextRunTime}>
+                                <lightning-formatted-date-time value={nextRunTime} month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            </template>
+                            <template lwc:if={noNextRunTime}>Not scheduled</template>
+                        </p>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Last Run</p>
+                        <p>
+                            <template lwc:if={lastRunTime}>
+                                <lightning-formatted-date-time value={lastRunTime} month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                            </template>
+                            <template lwc:if={noLastRunTime}>Never</template>
+                        </p>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Email Sync</p>
+                        <lightning-badge lwc:if={syncEnabled} label="Enabled" class="slds-badge_success"></lightning-badge>
+                        <lightning-badge lwc:if={notSyncEnabled} label="Disabled" class="slds-badge_lightest"></lightning-badge>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Calendar Sync</p>
+                        <lightning-badge lwc:if={calendarSyncEnabled} label="Enabled" class="slds-badge_success"></lightning-badge>
+                        <lightning-badge lwc:if={notCalendarSyncEnabled} label="Disabled" class="slds-badge_lightest"></lightning-badge>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="2" padding="around-small">
+                        <p class="slds-text-title_caps slds-m-bottom_xx-small">Task Sync</p>
+                        <lightning-badge lwc:if={taskSyncEnabled} label="Enabled" class="slds-badge_success"></lightning-badge>
+                        <lightning-badge lwc:if={notTaskSyncEnabled} label="Disabled" class="slds-badge_lightest"></lightning-badge>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+
+            <!-- Tabs -->
+            <lightning-tabset active-tab-value={activeTab} onactive={handleTabChange}>
+                <!-- Sync Logs Tab -->
+                <lightning-tab label="Sync Logs" value="logs">
+                    <div class="slds-p-around_medium">
+                        <div class="slds-grid slds-m-bottom_small">
+                            <div class="slds-col slds-grow">
+                                <h3 class="slds-text-heading_small">Recent Sync Logs ({logCount})</h3>
+                            </div>
+                            <div class="slds-col slds-no-flex">
+                                <lightning-button-icon
+                                    icon-name="utility:refresh"
+                                    alternative-text="Refresh Logs"
+                                    title="Refresh Logs"
+                                    onclick={handleRefreshLogs}
+                                    disabled={logsLoading}
+                                    class="slds-m-right_x-small">
+                                </lightning-button-icon>
+                                <lightning-button label="View All" onclick={handleViewAllLogs}></lightning-button>
+                            </div>
+                        </div>
+
+                        <template lwc:if={logsLoading}>
+                            <div class="slds-align_absolute-center slds-p-around_medium">
+                                <lightning-spinner alternative-text="Loading logs" size="small"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <template lwc:if={hasLogs}>
+                            <lightning-datatable
+                                key-field="Id"
+                                data={syncLogs}
+                                columns={logColumns}
+                                hide-checkbox-column
+                                onrowaction={handleRowAction}>
+                            </lightning-datatable>
+                        </template>
+
+                        <template lwc:if={noLogs}>
+                            <template lwc:if={notLogsLoading}>
+                                <div class="slds-illustration slds-illustration_small slds-p-vertical_large">
+                                    <div class="slds-text-align_center">
+                                        <lightning-icon icon-name="utility:info" size="large" class="slds-m-bottom_small"></lightning-icon>
+                                        <h3 class="slds-text-heading_medium slds-m-bottom_x-small">No Sync Logs Yet</h3>
+                                        <p class="slds-text-body_regular slds-text-color_weak">Run a sync to see results here.</p>
+                                    </div>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                </lightning-tab>
+
+                <!-- Settings Tab -->
+                <lightning-tab label="Settings" value="settings">
+                    <div class="slds-p-around_medium">
+                        <!-- Email Sync Configuration Section -->
+                        <div class="slds-section slds-is-open">
+                            <h3 class="slds-section__title slds-theme_shade">
+                                <span class="slds-truncate slds-p-horizontal_small" title="Email Sync Configuration">Email Sync Configuration</span>
+                            </h3>
+                            <div class="slds-section__content">
+                                <div class="slds-form" role="list">
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Sync Enabled</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={syncEnabled} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notSyncEnabled} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{syncEnabledLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Frequency</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{frequencyLabel}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Lookback Hours</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{lookbackHours} hours</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Max Emails Per User</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{maxEmailsPerUser}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Max Users Per Batch</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{maxUsersPerBatch}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Emails Per Batch</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{emailsPerBatch}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Queueable Delay</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{queueableDelayMinutes} minute(s)</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem"></div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Notify Users</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={notifyUsers} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notNotifyUsers} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{notifyUsersLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calendar Sync Configuration Section -->
+                        <div class="slds-section slds-is-open slds-m-top_medium">
+                            <h3 class="slds-section__title slds-theme_shade">
+                                <span class="slds-truncate slds-p-horizontal_small" title="Calendar Sync Configuration">Calendar Sync Configuration</span>
+                            </h3>
+                            <div class="slds-section__content">
+                                <div class="slds-form" role="list">
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Calendar Sync Enabled</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={calendarSyncEnabled} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notCalendarSyncEnabled} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{calendarSyncEnabledLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Max Events Per User</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{maxCalendarEventsPerUser}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Lookback Days</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{calendarLookbackDays} days</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Lookahead Days</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{calendarLookaheadDays} days</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Task Sync Configuration Section -->
+                        <div class="slds-section slds-is-open slds-m-top_medium">
+                            <h3 class="slds-section__title slds-theme_shade">
+                                <span class="slds-truncate slds-p-horizontal_small" title="Task Sync Configuration">Task Sync Configuration</span>
+                            </h3>
+                            <div class="slds-section__content">
+                                <div class="slds-form" role="list">
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Task Sync Enabled</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={taskSyncEnabled} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notTaskSyncEnabled} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{taskSyncEnabledLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Max Tasks Per User</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{maxTasksPerUser}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Include Completed Tasks</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={includeCompletedTasks} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notIncludeCompletedTasks} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{includeCompletedTasksLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Email Exclusions Section -->
+                        <div class="slds-section slds-is-open slds-m-top_medium">
+                            <h3 class="slds-section__title slds-theme_shade">
+                                <span class="slds-truncate slds-p-horizontal_small" title="Email Exclusions">Email Exclusions</span>
+                            </h3>
+                            <div class="slds-section__content">
+                                <div class="slds-form" role="list">
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Exclude Marketing</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={excludeMarketing} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notExcludeMarketing} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{excludeMarketingLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Exclude Confidential</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={excludeConfidential} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notExcludeConfidential} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{excludeConfidentialLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Exclude Internal</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={excludeInternal} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notExcludeInternal} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{excludeInternalLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Internal Domains</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">{internalDomains}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="slds-form__row">
+                                        <div class="slds-form__item" role="listitem">
+                                            <div class="slds-form-element slds-form-element_readonly slds-form-element_stacked">
+                                                <span class="slds-form-element__label">Exclude Public Domains (Lead Creation)</span>
+                                                <div class="slds-form-element__control">
+                                                    <div class="slds-form-element__static">
+                                                        <lightning-icon lwc:if={excludePublicDomains} icon-name="utility:check" size="xx-small" variant="success"></lightning-icon>
+                                                        <lightning-icon lwc:if={notExcludePublicDomains} icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                                        <span class="slds-m-left_xx-small">{excludePublicDomainsLabel}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="slds-form__item" role="listitem"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Setup Link -->
+                        <div class="slds-box slds-box_x-small slds-theme_default slds-m-top_medium">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="slds-text-body_small">To modify these settings, go to <strong>Setup → Custom Metadata Types → Email Sync Settings</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </lightning-tab>
+            </lightning-tabset>
+        </lightning-card>
+    </template>
+</template>

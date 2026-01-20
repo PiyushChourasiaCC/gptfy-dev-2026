@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Exclude_Internal__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>Exclude internal company emails</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Exclude Internal</label>
+    <type>Checkbox</type>
+</CustomField>

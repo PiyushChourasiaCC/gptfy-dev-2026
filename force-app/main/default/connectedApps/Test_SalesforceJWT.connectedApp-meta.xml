@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ConnectedApp xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>sohit@cloudcompliance.app</contactEmail>
+    <label>Test_SalesforceJWT</label>
+    <oauthConfig>
+        <callbackUrl>https://login.salesforce.com/services/oauth2/success
+https://oauth.pstmn.io/v1/callback</callbackUrl>
+        <certificate>MIIDMzCCAhugAwIBAgIUEsGD43WTb5xUwRD1MCDaie8HeVEwDQYJKoZIhvcNAQELBQAwQjELMAkGA1UEBhMCSU4xEzARBgNVBAgMClNvbWUtU3RhdGUxDjAMBgNVBAoMBUdQVGZ5MQ4wDAYDVQQDDAVzb2hpdDAeFw0yNTA3MTcxMDQ0MDlaFw0yNjA3MTcxMDQ0MDlaMEIxCzAJBgNVBAYTAklOMRMwEQYDVQQIDApTb21lLVN0YXRlMQ4wDAYDVQQKDAVHUFRmeTEOMAwGA1UEAwwFc29oaXQwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDfwC5R3G+JVVhzxIo1vvORRtOTZQbMVYwEGO4gDIKt3+IIEbVe1lvFZ24wZfEd34gFXP+sOxCFrX8P+2g2JCia29f6IQal5e4zZQyRVMe2g31mybhPBOOEy2qdVlRcLR0Crgz+FIehykzeiipIF7uFGhwkmqf9yEscAJQeqsEZJhaqC5EomwJEYfp3MCkJIuatiRpIxY4RJuWE8hDRYsadLxADbrOOpBzCdsqVFrbZPj9uAqN6DOGiT9rtvt9Aa6sTGEi01PGTNRKuS9XJAyorSn76vPs83An0uQ99hlQx4D7XofAghW8j/nWUyQ1fp8RWULX/jqIRHiZi99IydygrAgMBAAGjITAfMB0GA1UdDgQWBBTqF9eYYRA2ziERxQh5sxLx2cAPHTANBgkqhkiG9w0BAQsFAAOCAQEAQ23JiWJoBRUSBLdNdiojk6dm8uFUynAltLi2ZzwlEfPmFurlhqN+XAoSAB9mpkF1eOiL0CRPJ3Y2yZgRT/ih8SPpT8x9ulru+0+mlMP0dLd0Wg5DPioXs9xA+kY9uW4+wm17Lemg29JJ8fAasBQfOLHEfWt58guyjrtLLss/+VIvkdtwdLYSIuKPvncpCk0D1xQ1vS4s5CHDlOZbK9NE53Q5xRXSkiZFSKMd6BdMtmQTug+UR/HVeI/Ujys5lu/cM/UytQPYgms87vwIN+LY34bfYlraDMujZvQvXXlqEYdwAGWnOrrVct2lyulpWEKGI47pIRCNb5/383vZP7HWZw==</certificate>
+        <consumerKey>3MVG9DREgiBqN9Wm6Ijt1z8hL.8yZ3nCTdTQfP9yBWraQS_lpEHjIAMmhTNfudn9o1qsxlgbSzO5fpQHTwECB</consumerKey>
+        <isAdminApproved>true</isAdminApproved>
+        <isClientCredentialEnabled>true</isClientCredentialEnabled>
+        <isCodeCredentialEnabled>true</isCodeCredentialEnabled>
+        <isCodeCredentialPostOnly>false</isCodeCredentialPostOnly>
+        <isConsumerSecretOptional>false</isConsumerSecretOptional>
+        <isIntrospectAllTokens>false</isIntrospectAllTokens>
+        <isNamedUserJwtEnabled>false</isNamedUserJwtEnabled>
+        <isPkceRequired>true</isPkceRequired>
+        <isRefreshTokenRotationEnabled>true</isRefreshTokenRotationEnabled>
+        <isSecretRequiredForRefreshToken>true</isSecretRequiredForRefreshToken>
+        <isSecretRequiredForTokenExchange>true</isSecretRequiredForTokenExchange>
+        <isTokenExchangeEnabled>true</isTokenExchangeEnabled>
+        <scopes>Api</scopes>
+        <scopes>Web</scopes>
+        <scopes>RefreshToken</scopes>
+        <scopes>CDPIngest</scopes>
+        <scopes>CDP</scopes>
+    </oauthConfig>
+    <oauthPolicy>
+        <ipRelaxation>BYPASS</ipRelaxation>
+        <isTokenExchangeFlowEnabled>false</isTokenExchangeFlowEnabled>
+        <refreshTokenPolicy>infinite</refreshTokenPolicy>
+    </oauthPolicy>
+    <permissionSetName>test_salesforcejwt</permissionSetName>
+</ConnectedApp>
