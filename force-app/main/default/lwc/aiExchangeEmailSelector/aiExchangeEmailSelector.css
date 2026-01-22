@@ -778,6 +778,44 @@
     border-color: #E0E0E0;
 }
 
+/* Clickable Badge Link Styles */
+.badge-link {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.badge-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    filter: brightness(0.95);
+}
+
+.badge-link:active {
+    transform: translateY(0);
+}
+
+/* Specific hover colors for clickable badges */
+.badge-link.badge-account:hover {
+    background-color: #BBDEFB;
+}
+
+.badge-link.badge-opportunity:hover {
+    background-color: #E1BEE7;
+}
+
+.badge-link.badge-case:hover {
+    background-color: #FFE0B2;
+}
+
+.badge-link.badge-contact:hover {
+    background-color: #C8E6C9;
+}
+
+.badge-link.badge-default:hover {
+    background-color: #E0E0E0;
+}
+
 /* Imported Email Row Styling */
 .email-row.imported {
     background: #f8fff8;

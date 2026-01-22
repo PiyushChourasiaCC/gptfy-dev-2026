@@ -2,6 +2,13 @@
  * @description Service class for Microsoft Outlook OAuth using Authorization Code Flow
  * This flow works with MFA-enabled accounts and uses browser-based authentication
  * 
+ * SECURITY: Uses Custom Setting (AI_Workspace_OAuth__c) for credential storage.
+ * Custom Settings provide:
+ * - Hierarchy-based access (org, profile, user level)
+ * - Protected visibility (only accessible via Apex)
+ * - No SOQL needed for access
+ * - Cacheable for performance
+ * 
  * Flow:
  * 1. User clicks "Connect Outlook" button in LWC/VF
  * 2. Browser redirects to Microsoft login page
@@ -10,20 +17,26 @@
  * 5. Apex exchanges authorization code for tokens
  * 6. Refresh token stored for future use
  * 
+ * SETUP REQUIRED:
+ * 1. Go to Setup > Custom Settings > AI Workspace OAuth > Manage
+ * 2. Click "New" to create org-level defaults
+ * 3. Fill in ALL fields:
+ *    - Microsoft Client Id: Your Azure App Client ID
+ *    - Microsoft Client Secret: Your Azure App Client Secret
+ *    - Microsoft Auth Endpoint: Authorization URL
+ *    - Microsoft Token Endpoint: Token URL
+ *    - Microsoft Scope: OAuth scopes (e.g., Mail.Read, User.Read, offline_access)
+ * 
  * @author GPTfy
  * @date 2026-01-15
  */
 public with sharing class AIOutlookOAuthBrowserService {
     
-    // Microsoft Graph API Configuration
-    private static final String GRAPH_API_BASE = 'https://graph.microsoft.com';
-    private static final String AUTH_ENDPOINT = 'https://login.microsoftonline.com/organizations/oauth2/v2.0/authorize';
-    private static final String TOKEN_ENDPOINT = 'https://login.microsoftonline.com/organizations/oauth2/v2.0/token';
-    private static final String SCOPE = 'https://graph.microsoft.com/Mail.Read https://graph.microsoft.com/User.Read offline_access';
+    // Microsoft Graph API base URL (fixed, well-known endpoint)
+    private static final String GRAPH_API_ENDPOINT = 'https://graph.microsoft.com';
     
-    // OAuth Credentials
-    private static final String CLIENT_ID = '2db5a07b-f3ad-48b0-ab8d-de47b13f17f1';
-    private static final String CLIENT_SECRET = 'Oe78Q~zoeiRIqxZlQinCSlCpfgsF9mhkVxITRatA';
+    // Cache for settings (to avoid repeated getInstance calls)
+    private static AI_Workspace_OAuth__c cachedSettings;
     
     // Callback URL - This needs to be registered in Azure AD
     // Format: https://YOUR_DOMAIN.my.salesforce.com/apex/OutlookOAuth
@@ -35,8 +48,131 @@ public with sharing class AIOutlookOAuthBrowserService {
     }
     
     /**
+     * @description Gets the OAuth settings from Custom Setting
+     * Uses hierarchy to allow org, profile, or user-level overrides
+     * 
+     * @return AI_Workspace_OAuth__c The settings instance
+     */
+    @TestVisible
+    private static AI_Workspace_OAuth__c getSettings() {
+        if (cachedSettings == null) {
+            cachedSettings = AI_Workspace_OAuth__c.getInstance();
+        }
+        return cachedSettings;
+    }
+    
+    /**
+     * @description Clears the settings cache (useful for testing)
+     */
+    @TestVisible
+    private static void clearSettingsCache() {
+        cachedSettings = null;
+    }
+    
+    /**
+     * @description Gets the Client ID from Custom Setting
+     * @return String The Microsoft Client ID
+     */
+    private static String getClientId() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Microsoft_Client_Id__c)) {
+            return null;
+        }
+        return settings.Microsoft_Client_Id__c;
+    }
+    
+    /**
+     * @description Gets the Client Secret from Custom Setting
+     * @return String The Microsoft Client Secret
+     */
+    private static String getClientSecret() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Microsoft_Client_Secret__c)) {
+            return null;
+        }
+        return settings.Microsoft_Client_Secret__c;
+    }
+    
+    /**
+     * @description Gets the OAuth scope from Custom Setting
+     * @return String The OAuth scope, or null if not configured
+     */
+    private static String getScope() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Microsoft_Scope__c)) {
+            return null;
+        }
+        return settings.Microsoft_Scope__c;
+    }
+    
+    /**
+     * @description Gets the Auth Endpoint from Custom Setting
+     * @return String The authorization endpoint URL, or null if not configured
+     */
+    private static String getAuthEndpoint() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Microsoft_Auth_Endpoint__c)) {
+            return null;
+        }
+        return settings.Microsoft_Auth_Endpoint__c;
+    }
+    
+    /**
+     * @description Gets the Token Endpoint from Custom Setting
+     * @return String The token endpoint URL, or null if not configured
+     */
+    private static String getTokenEndpoint() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Microsoft_Token_Endpoint__c)) {
+            return null;
+        }
+        return settings.Microsoft_Token_Endpoint__c;
+    }
+    
+    /**
+     * @description Gets the Graph API Endpoint (hardcoded as it's a fixed Microsoft URL)
+     * @return String The Graph API base URL
+     */
+    private static String getGraphEndpoint() {
+        return GRAPH_API_ENDPOINT;
+    }
+    
+    /**
+     * @description Validates that all required OAuth settings are configured
+     * @throws AuraHandledException if any required setting is missing
+     */
+    private static void validateSettings() {
+        List<String> missingFields = new List<String>();
+        
+        if (String.isBlank(getClientId())) {
+            missingFields.add('Microsoft Client Id');
+        }
+        if (String.isBlank(getClientSecret())) {
+            missingFields.add('Microsoft Client Secret');
+        }
+        if (String.isBlank(getAuthEndpoint())) {
+            missingFields.add('Microsoft Auth Endpoint');
+        }
+        if (String.isBlank(getTokenEndpoint())) {
+            missingFields.add('Microsoft Token Endpoint');
+        }
+        if (String.isBlank(getScope())) {
+            missingFields.add('Microsoft Scope');
+        }
+        
+        if (!missingFields.isEmpty()) {
+            throw new AuraHandledException(
+                'Missing OAuth configuration: ' + String.join(missingFields, ', ') + 
+                '. Please go to Setup > Custom Settings > AI Workspace OAuth > Manage and configure all fields.'
+            );
+        }
+    }
+    
+    /**
      * @description Generates the OAuth authorization URL for browser redirect
      * This URL should be used to redirect the user's browser to Microsoft login
+     * 
+     * All configuration values are retrieved from Custom Setting AI_Workspace_OAuth__c.
      * 
      * @param state Optional state parameter for CSRF protection (use user ID or random string)
      * @return String The complete authorization URL
@@ -47,16 +183,24 @@ public with sharing class AIOutlookOAuthBrowserService {
      */
     @AuraEnabled
     public static String getAuthorizationUrl(String state) {
+        // Validate all settings are configured
+        validateSettings();
+        
         if (String.isBlank(state)) {
             state = String.valueOf(Crypto.getRandomLong());
         }
         
-        String authUrl = AUTH_ENDPOINT +
-            '?client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
+        // Get credential values from Custom Setting
+        String clientId = getClientId();
+        String scope = getScope();
+        String authEndpoint = getAuthEndpoint();
+        
+        String authUrl = authEndpoint +
+            '?client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
             '&response_type=code' +
             '&redirect_uri=' + EncodingUtil.urlEncode(REDIRECT_URI, 'UTF-8') +
             '&response_mode=query' +
-            '&scope=' + EncodingUtil.urlEncode(SCOPE, 'UTF-8') +
+            '&scope=' + EncodingUtil.urlEncode(scope, 'UTF-8') +
             '&state=' + EncodingUtil.urlEncode(state, 'UTF-8') +
             '&prompt=select_account';
         
@@ -81,16 +225,23 @@ public with sharing class AIOutlookOAuthBrowserService {
                 return result;
             }
             
+            // Validate all settings are configured
+            validateSettings();
+            
+            String clientId = getClientId();
+            String clientSecret = getClientSecret();
+            String tokenEndpoint = getTokenEndpoint();
+            
             // Prepare HTTP request
             HttpRequest req = new HttpRequest();
-            req.setEndpoint(TOKEN_ENDPOINT);
+            req.setEndpoint(tokenEndpoint);
             req.setMethod('POST');
             req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
             
             // Build request body
             String requestBody = 
-                'client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
-                '&client_secret=' + EncodingUtil.urlEncode(CLIENT_SECRET, 'UTF-8') +
+                'client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
+                '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8') +
                 '&code=' + EncodingUtil.urlEncode(authorizationCode, 'UTF-8') +
                 '&redirect_uri=' + EncodingUtil.urlEncode(REDIRECT_URI, 'UTF-8') +
                 '&grant_type=authorization_code';
@@ -112,10 +263,7 @@ public with sharing class AIOutlookOAuthBrowserService {
                 result.tokenType = (String) responseMap.get('token_type');
                 result.scope = (String) responseMap.get('scope');
                 
-                // Store refresh token in a map for demo purposes
-                // In production, you'd save this to a custom object
-                System.debug('Access Token received: ' + result.accessToken.substring(0, 50) + '...');
-                System.debug('Refresh Token received: ' + result.refreshToken.substring(0, 50) + '...');
+                System.debug('Access Token received successfully');
                 
             } else {
                 result.isSuccess = false;
@@ -149,14 +297,23 @@ public with sharing class AIOutlookOAuthBrowserService {
                 return result;
             }
             
+            // Validate all settings are configured
+            validateSettings();
+            
+            String clientId = getClientId();
+            String clientSecret = getClientSecret();
+            String tokenEndpoint = getTokenEndpoint();
+            
+            // Prepare HTTP request
             HttpRequest req = new HttpRequest();
-            req.setEndpoint(TOKEN_ENDPOINT);
+            req.setEndpoint(tokenEndpoint);
             req.setMethod('POST');
             req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
             
+            // Build request body
             String requestBody = 
-                'client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
-                '&client_secret=' + EncodingUtil.urlEncode(CLIENT_SECRET, 'UTF-8') +
+                'client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
+                '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8') +
                 '&refresh_token=' + EncodingUtil.urlEncode(refreshToken, 'UTF-8') +
                 '&grant_type=refresh_token';
             
@@ -207,7 +364,7 @@ public with sharing class AIOutlookOAuthBrowserService {
             }
             
             HttpRequest req = new HttpRequest();
-            req.setEndpoint(GRAPH_API_BASE + '/v1.0/me');
+            req.setEndpoint(getGraphEndpoint() + '/v1.0/me');
             req.setMethod('GET');
             req.setHeader('Authorization', 'Bearer ' + accessToken);
             req.setHeader('Content-Type', 'application/json');
@@ -251,7 +408,7 @@ public with sharing class AIOutlookOAuthBrowserService {
             }
             
             Integer top = maxResults != null ? maxResults : 10;
-            String endpoint = GRAPH_API_BASE + '/v1.0/me/messages?$top=' + top + '&$orderby=receivedDateTime desc';
+            String endpoint = getGraphEndpoint() + '/v1.0/me/messages?$top=' + top + '&$orderby=receivedDateTime desc';
             
             HttpRequest req = new HttpRequest();
             req.setEndpoint(endpoint);
@@ -294,6 +451,13 @@ public with sharing class AIOutlookOAuthBrowserService {
                 errorMessage = errorDescription;
             } else if (String.isNotBlank(error)) {
                 errorMessage = error;
+            }
+            
+            // Provide user-friendly messages for common errors
+            if (error == 'invalid_grant') {
+                errorMessage = 'The authorization code has expired or is invalid. Please try connecting again.';
+            } else if (error == 'invalid_client') {
+                errorMessage = 'Invalid OAuth client configuration. Please verify the AI Workspace OAuth settings.';
             }
             
         } catch (Exception e) {

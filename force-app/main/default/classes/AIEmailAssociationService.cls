@@ -91,6 +91,7 @@ public with sharing class AIEmailAssociationService {
                    RelatedTo.Name,
                    RelatedTo.Type,
                    RelatedToId,
+                   ParentId,
                    Parent.CaseNumber
             FROM EmailMessage
             WHERE MessageIdentifier IN :messageIds
@@ -108,7 +109,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(em.MessageIdentifier),
                     em.RelatedTo.Name,
-                    em.RelatedTo.Type
+                    em.RelatedTo.Type,
+                    em.RelatedToId
                 );
 
                 // Track Opportunity IDs for bulk query
@@ -130,7 +132,8 @@ public with sharing class AIEmailAssociationService {
                     addAssociationIfNotExists(
                         associationMap.get(em.MessageIdentifier),
                         'Case #' + em.Parent.CaseNumber,
-                        'Case'
+                        'Case',
+                        em.ParentId
                     );
                 }
             }
@@ -155,7 +158,7 @@ public with sharing class AIEmailAssociationService {
         Map<String, List<Map<String, String>>> associationMap
     ) {
         for (EmailMessageRelation emr : [
-            SELECT EmailMessageId, Relation.Name, Relation.Type
+            SELECT EmailMessageId, RelationId, Relation.Name, Relation.Type
             FROM EmailMessageRelation
             WHERE EmailMessageId IN :emailMessageIdToMessageId.keySet()
             AND Relation.Type IN ('Contact', 'Lead')
@@ -166,7 +169,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(messageIdentifier),
                     emr.Relation.Name,
-                    emr.Relation.Type
+                    emr.Relation.Type,
+                    emr.RelationId
                 );
             }
         }
@@ -193,7 +197,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(messageId),
                     oppMap.get(oppId).Account.Name,
-                    'Account'
+                    'Account',
+                    oppMap.get(oppId).AccountId
                 );
             }
         }
@@ -260,7 +265,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(taskMessageId),
                     t.Who.Name,
-                    t.Who.Type
+                    t.Who.Type,
+                    t.WhoId
                 );
             }
 
@@ -269,7 +275,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(taskMessageId),
                     t.What.Name,
-                    t.What.Type
+                    t.What.Type,
+                    t.WhatId
                 );
 
                 // Track Opportunity IDs for bulk Account query
@@ -306,7 +313,8 @@ public with sharing class AIEmailAssociationService {
                 addAssociationIfNotExists(
                     associationMap.get(messageId),
                     oppMap.get(oppId).Account.Name,
-                    'Account'
+                    'Account',
+                    oppMap.get(oppId).AccountId
                 );
             }
         }
@@ -318,7 +326,8 @@ public with sharing class AIEmailAssociationService {
     private static void addAssociationIfNotExists(
         List<Map<String, String>> associations,
         String name,
-        String objectType
+        String objectType,
+        Id recordId
     ) {
         // Check if this association already exists (deduplicate)
         for (Map<String, String> existing : associations) {
@@ -327,10 +336,11 @@ public with sharing class AIEmailAssociationService {
             }
         }
 
-        // Add new association
+        // Add new association with recordId for navigation
         associations.add(new Map<String, String>{
             'name' => name,
-            'type' => objectType
+            'type' => objectType,
+            'recordId' => recordId != null ? String.valueOf(recordId) : null
         });
     }
 }

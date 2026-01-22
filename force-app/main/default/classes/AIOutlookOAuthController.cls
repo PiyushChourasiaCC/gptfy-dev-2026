@@ -17,6 +17,8 @@ public with sharing class AIOutlookOAuthController {
     public Boolean isSuccess { get; set; }
     public Boolean hasError { get; set; }
     public Boolean showInfo { get; set; }
+    public Boolean isLoading { get; set; }
+    public Boolean isCallback { get; set; }
     public String errorMessage { get; set; }
     public String accessToken { get; set; }
     public String refreshToken { get; set; }
@@ -25,8 +27,12 @@ public with sharing class AIOutlookOAuthController {
     public String apiResponse { get; set; }
     public String authUrl { get; set; }
     
+    // Store the auth code for processing via action function
+    private String pendingAuthCode { get; set; }
+    
     /**
      * @description Constructor - checks if OAuth callback occurred
+     * NOTE: Cannot make HTTP callouts in constructor - use action functions instead
      */
     public AIOutlookOAuthController() {
         // Check if this is a callback from Microsoft (has 'code' parameter)
@@ -34,31 +40,67 @@ public with sharing class AIOutlookOAuthController {
         String error = ApexPages.currentPage().getParameters().get('error');
         String errorDescription = ApexPages.currentPage().getParameters().get('error_description');
         
+        // Initialize default state
+        showConnectButton = false;
+        showInfo = false;
+        isSuccess = false;
+        hasError = false;
+        isLoading = true;
+        isCallback = false;
+        
         if (String.isNotBlank(error)) {
-            // OAuth error occurred
+            // OAuth error occurred - can handle in constructor (no callout needed)
             handleOAuthError(error, errorDescription);
+            isLoading = false;
         } else if (String.isNotBlank(authCode)) {
-            // Success - exchange code for tokens
-            // Redirect will be handled by JavaScript in VF page
-            exchangeCodeForTokens(authCode);
+            // Success - need to exchange code for tokens via action function (requires callout)
+            pendingAuthCode = authCode;
+            isCallback = true;
+            // exchangeCodeForTokens will be called via action function from VF page
         } else {
-            // Initial page load - show connect button and prepare auth URL
+            // Initial page load - need to get auth URL via action function (requires callout)
             showConnectButton = true;
             showInfo = true;
-            isSuccess = false;
-            hasError = false;
-            authUrl = AIOutlookOAuthBrowserService.getAuthorizationUrl(UserInfo.getUserId());
+            // authUrl will be populated via action function from VF page
         }
+    }
+    
+    /**
+     * @description Action function to initialize the page after constructor
+     * This is called via JavaScript on page load to perform callouts
+     */
+    public void initializePage() {
+        try {
+            if (isCallback && String.isNotBlank(pendingAuthCode)) {
+                // Process the OAuth callback
+                exchangeCodeForTokens(pendingAuthCode);
+            } else if (showConnectButton) {
+                // Get the authorization URL
+                authUrl = AIOutlookOAuthBrowserService.getAuthorizationUrl(UserInfo.getUserId());
+            }
+        } catch (Exception e) {
+            hasError = true;
+            isSuccess = false;
+            errorMessage = 'Initialization error: ' + e.getMessage();
+            System.debug(LoggingLevel.ERROR, 'Error in initializePage: ' + e.getMessage() + '\n' + e.getStackTraceString());
+        }
+        isLoading = false;
     }
     
     /**
      * @description Initiates OAuth flow by redirecting to Microsoft
      */
     public PageReference initiateOAuth() {
-        String authUrl = AIOutlookOAuthBrowserService.getAuthorizationUrl(UserInfo.getUserId());
-        PageReference pageRef = new PageReference(authUrl);
-        pageRef.setRedirect(true);
-        return pageRef;
+        try {
+            String oauthUrl = AIOutlookOAuthBrowserService.getAuthorizationUrl(UserInfo.getUserId());
+            PageReference pageRef = new PageReference(oauthUrl);
+            pageRef.setRedirect(true);
+            return pageRef;
+        } catch (Exception e) {
+            hasError = true;
+            errorMessage = 'Error initiating OAuth: ' + e.getMessage();
+            return null;
+        }
     }
     
     /**

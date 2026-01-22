@@ -13,10 +13,22 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>AIOutlookOAuthBrowserService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>AIOutlookOAuthController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>AITaskSyncController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <description>Permission set for Email Sync feature - grants access to AI_Workspace_Sync_Log__c object and fields. IMPORTANT: After deployment, manually add External Credential Principal Access for Microsoft_Graph_Credential.Microsoft_Graph_User in Setup.</description>
+    <customSettingAccesses>
+        <enabled>true</enabled>
+        <name>AI_Workspace_OAuth__c</name>
+    </customSettingAccesses>
+    <description>Permission set for Email Sync feature - grants access to AI_Workspace_Sync_Log__c object and fields, Custom Settings for OAuth configuration.</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>AI_Workspace_Sync_Log__c.Emails_Duplicate__c</field>

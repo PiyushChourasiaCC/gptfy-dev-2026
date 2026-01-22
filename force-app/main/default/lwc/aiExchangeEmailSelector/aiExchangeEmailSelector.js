@@ -1,5 +1,6 @@
 import { LightningElement, api, track } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { NavigationMixin } from 'lightning/navigation';
 
 // Apex methods
 import getExchangeEmails from '@salesforce/apex/AIExchangeEmailController.getExchangeEmails';
@@ -15,7 +16,7 @@ import gptfyLogo from '@salesforce/resourceUrl/gptfyl';
 
 
 
-export default class aiExchangeEmailSelector extends LightningElement {
+export default class aiExchangeEmailSelector extends NavigationMixin(LightningElement) {
     // Public properties
     @api recordId; // Parent record context
     @api objectApiName; // Parent object type
@@ -441,7 +442,7 @@ export default class aiExchangeEmailSelector extends LightningElement {
                         return true;
                     })
                     .map((assoc, index) => {
-                        let cssClass = 'badge';
+                        let cssClass = 'badge badge-link';
                         if (assoc.type === 'Account') cssClass += ' badge-account';
                         else if (assoc.type === 'Opportunity') cssClass += ' badge-opportunity';
                         else if (assoc.type === 'Case') cssClass += ' badge-case';
@@ -452,6 +453,7 @@ export default class aiExchangeEmailSelector extends LightningElement {
                             key: `${email.id}-${assoc.type}-${assoc.name}-${index}`,
                             name: assoc.name,
                             type: assoc.type,
+                            recordId: assoc.recordId,
                             cssClass: cssClass
                         };
                     });
@@ -1093,6 +1095,31 @@ export default class aiExchangeEmailSelector extends LightningElement {
      */
     delay(ms) {
         return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /**
+     * Handle click on association badge to navigate to the linked record
+     * Opens the record in a console tab/subtab instead of a new browser tab
+     */
+    handleAssociationClick(event) {
+        event.stopPropagation(); // Prevent row selection
+        
+        const recordId = event.currentTarget.dataset.recordId;
+        const recordType = event.currentTarget.dataset.recordType;
+        
+        if (!recordId) {
+            return;
+        }
+
+        // Navigate to the record page in console tab
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: {
+                recordId: recordId,
+                objectApiName: recordType,
+                actionName: 'view'
+            }
+        });
     }
 
     // Computed properties

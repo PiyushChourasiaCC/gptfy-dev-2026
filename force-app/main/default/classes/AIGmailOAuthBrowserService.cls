@@ -2,6 +2,13 @@
  * @description Service class for Gmail OAuth using Authorization Code Flow
  * This flow works with MFA-enabled accounts and uses browser-based authentication
  * 
+ * SECURITY: Uses Custom Setting (AI_Workspace_OAuth__c) for credential storage.
+ * Custom Settings provide:
+ * - Hierarchy-based access (org, profile, user level)
+ * - Protected visibility (only accessible via Apex)
+ * - No SOQL needed for access
+ * - Cacheable for performance
+ * 
  * Flow:
  * 1. User clicks "Connect Gmail" button in LWC/VF
  * 2. Browser redirects to Google login page
@@ -10,21 +17,26 @@
  * 5. Apex exchanges authorization code for tokens
  * 6. Refresh token stored for future use
  * 
+ * SETUP REQUIRED:
+ * 1. Go to Setup > Custom Settings > AI Workspace OAuth > Manage
+ * 2. Click "New" to create org-level defaults
+ * 3. Fill in ALL Google fields:
+ *    - Google Client Id: Your Google Cloud Console Client ID
+ *    - Google Client Secret: Your Google Cloud Console Client Secret
+ *    - Google Auth Endpoint: Authorization URL
+ *    - Google Token Endpoint: Token URL
+ *    - Google Scope: OAuth scopes for Gmail/Calendar/Tasks
+ * 
  * @author GPTfy
  * @date 2026-01-16
  */
 public with sharing class AIGmailOAuthBrowserService {
     
-    // Google API Configuration
-    private static final String GMAIL_API_BASE = 'https://gmail.googleapis.com';
-    private static final String AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
-    private static final String TOKEN_ENDPOINT = 'https://accounts.google.com/o/oauth2/token';
-    private static final String SCOPE = 'openid email profile https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/tasks.readonly';
+    // Gmail API base URL (fixed, well-known endpoint)
+    private static final String GMAIL_API_ENDPOINT = 'https://gmail.googleapis.com';
     
-    // OAuth Credentials - These should be configured in Google Cloud Console
-    // TODO: Update these with your actual Google OAuth credentials
-    private static final String CLIENT_ID = '370879883518-bs7cubqftja8pt0ujt6p81b0ojgb45o8.apps.googleusercontent.com';
-    private static final String CLIENT_SECRET = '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';
+    // Cache for settings (to avoid repeated getInstance calls)
+    private static AI_Workspace_OAuth__c cachedSettings;
     
     // Callback URL - This needs to be registered in Google Cloud Console
     // Format: https://YOUR_DOMAIN.my.salesforce.com/apex/GmailOAuth
@@ -36,8 +48,131 @@ public with sharing class AIGmailOAuthBrowserService {
     }
     
     /**
+     * @description Gets the OAuth settings from Custom Setting
+     * Uses hierarchy to allow org, profile, or user-level overrides
+     * 
+     * @return AI_Workspace_OAuth__c The settings instance
+     */
+    @TestVisible
+    private static AI_Workspace_OAuth__c getSettings() {
+        if (cachedSettings == null) {
+            cachedSettings = AI_Workspace_OAuth__c.getInstance();
+        }
+        return cachedSettings;
+    }
+    
+    /**
+     * @description Clears the settings cache (useful for testing)
+     */
+    @TestVisible
+    private static void clearSettingsCache() {
+        cachedSettings = null;
+    }
+    
+    /**
+     * @description Gets the Client ID from Custom Setting
+     * @return String The Google Client ID
+     */
+    private static String getClientId() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Google_Client_Id__c)) {
+            return null;
+        }
+        return settings.Google_Client_Id__c;
+    }
+    
+    /**
+     * @description Gets the Client Secret from Custom Setting
+     * @return String The Google Client Secret
+     */
+    private static String getClientSecret() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Google_Client_Secret__c)) {
+            return null;
+        }
+        return settings.Google_Client_Secret__c;
+    }
+    
+    /**
+     * @description Gets the OAuth scope from Custom Setting
+     * @return String The OAuth scope, or null if not configured
+     */
+    private static String getScope() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Google_Scope__c)) {
+            return null;
+        }
+        return settings.Google_Scope__c;
+    }
+    
+    /**
+     * @description Gets the Auth Endpoint from Custom Setting
+     * @return String The authorization endpoint URL, or null if not configured
+     */
+    private static String getAuthEndpoint() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Google_Auth_Endpoint__c)) {
+            return null;
+        }
+        return settings.Google_Auth_Endpoint__c;
+    }
+    
+    /**
+     * @description Gets the Token Endpoint from Custom Setting
+     * @return String The token endpoint URL, or null if not configured
+     */
+    private static String getTokenEndpoint() {
+        AI_Workspace_OAuth__c settings = getSettings();
+        if (settings == null || String.isBlank(settings.Google_Token_Endpoint__c)) {
+            return null;
+        }
+        return settings.Google_Token_Endpoint__c;
+    }
+    
+    /**
+     * @description Gets the Gmail API Endpoint (hardcoded as it's a fixed Google URL)
+     * @return String The Gmail API base URL
+     */
+    private static String getGmailApiEndpoint() {
+        return GMAIL_API_ENDPOINT;
+    }
+    
+    /**
+     * @description Validates that all required Google OAuth settings are configured
+     * @throws AuraHandledException if any required setting is missing
+     */
+    private static void validateSettings() {
+        List<String> missingFields = new List<String>();
+        
+        if (String.isBlank(getClientId())) {
+            missingFields.add('Google Client Id');
+        }
+        if (String.isBlank(getClientSecret())) {
+            missingFields.add('Google Client Secret');
+        }
+        if (String.isBlank(getAuthEndpoint())) {
+            missingFields.add('Google Auth Endpoint');
+        }
+        if (String.isBlank(getTokenEndpoint())) {
+            missingFields.add('Google Token Endpoint');
+        }
+        if (String.isBlank(getScope())) {
+            missingFields.add('Google Scope');
+        }
+        
+        if (!missingFields.isEmpty()) {
+            throw new AuraHandledException(
+                'Missing Google OAuth configuration: ' + String.join(missingFields, ', ') + 
+                '. Please go to Setup > Custom Settings > AI Workspace OAuth > Manage and configure all Google fields.'
+            );
+        }
+    }
+    
+    /**
      * @description Generates the OAuth authorization URL for browser redirect
      * This URL should be used to redirect the user's browser to Google login
+     * 
+     * All configuration values are retrieved from Custom Setting AI_Workspace_OAuth__c.
      * 
      * @param state Optional state parameter for CSRF protection (use user ID or random string)
      * @return String The complete authorization URL
@@ -48,15 +183,23 @@ public with sharing class AIGmailOAuthBrowserService {
      */
     @AuraEnabled
     public static String getAuthorizationUrl(String state) {
+        // Validate all settings are configured
+        validateSettings();
+        
         if (String.isBlank(state)) {
             state = String.valueOf(Crypto.getRandomLong());
         }
         
-        String authUrl = AUTH_ENDPOINT +
-            '?client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
+        // Get credential values from Custom Setting
+        String clientId = getClientId();
+        String scope = getScope();
+        String authEndpoint = getAuthEndpoint();
+        
+        String authUrl = authEndpoint +
+            '?client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
             '&response_type=code' +
             '&redirect_uri=' + EncodingUtil.urlEncode(REDIRECT_URI, 'UTF-8') +
-            '&scope=' + EncodingUtil.urlEncode(SCOPE, 'UTF-8') +
+            '&scope=' + EncodingUtil.urlEncode(scope, 'UTF-8') +
             '&state=' + EncodingUtil.urlEncode(state, 'UTF-8') +
             '&access_type=offline' +
             '&prompt=consent';
@@ -82,16 +225,23 @@ public with sharing class AIGmailOAuthBrowserService {
                 return result;
             }
             
+            // Validate all settings are configured
+            validateSettings();
+            
+            String clientId = getClientId();
+            String clientSecret = getClientSecret();
+            String tokenEndpoint = getTokenEndpoint();
+            
             // Prepare HTTP request
             HttpRequest req = new HttpRequest();
-            req.setEndpoint(TOKEN_ENDPOINT);
+            req.setEndpoint(tokenEndpoint);
             req.setMethod('POST');
             req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
             
             // Build request body
             String requestBody = 
-                'client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
-                '&client_secret=' + EncodingUtil.urlEncode(CLIENT_SECRET, 'UTF-8') +
+                'client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
+                '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8') +
                 '&code=' + EncodingUtil.urlEncode(authorizationCode, 'UTF-8') +
                 '&redirect_uri=' + EncodingUtil.urlEncode(REDIRECT_URI, 'UTF-8') +
                 '&grant_type=authorization_code';
@@ -113,10 +263,7 @@ public with sharing class AIGmailOAuthBrowserService {
                 result.tokenType = (String) responseMap.get('token_type');
                 result.scope = (String) responseMap.get('scope');
                 
-                System.debug('Access Token received: ' + result.accessToken.substring(0, Math.min(50, result.accessToken.length())) + '...');
-                if (String.isNotBlank(result.refreshToken)) {
-                    System.debug('Refresh Token received: ' + result.refreshToken.substring(0, Math.min(50, result.refreshToken.length())) + '...');
-                }
+                System.debug('Access Token received successfully');
                 
             } else {
                 result.isSuccess = false;
@@ -150,14 +297,21 @@ public with sharing class AIGmailOAuthBrowserService {
                 return result;
             }
             
+            // Validate all settings are configured
+            validateSettings();
+            
+            String clientId = getClientId();
+            String clientSecret = getClientSecret();
+            String tokenEndpoint = getTokenEndpoint();
+            
             HttpRequest req = new HttpRequest();
-            req.setEndpoint(TOKEN_ENDPOINT);
+            req.setEndpoint(tokenEndpoint);
             req.setMethod('POST');
             req.setHeader('Content-Type', 'application/x-www-form-urlencoded');
             
             String requestBody = 
-                'client_id=' + EncodingUtil.urlEncode(CLIENT_ID, 'UTF-8') +
-                '&client_secret=' + EncodingUtil.urlEncode(CLIENT_SECRET, 'UTF-8') +
+                'client_id=' + EncodingUtil.urlEncode(clientId, 'UTF-8') +
+                '&client_secret=' + EncodingUtil.urlEncode(clientSecret, 'UTF-8') +
                 '&refresh_token=' + EncodingUtil.urlEncode(refreshToken, 'UTF-8') +
                 '&grant_type=refresh_token';
             
@@ -252,7 +406,7 @@ public with sharing class AIGmailOAuthBrowserService {
             }
             
             Integer top = maxResults != null ? maxResults : 10;
-            String endpoint = GMAIL_API_BASE + '/gmail/v1/users/me/messages?maxResults=' + top;
+            String endpoint = getGmailApiEndpoint() + '/gmail/v1/users/me/messages?maxResults=' + top;
             
             HttpRequest req = new HttpRequest();
             req.setEndpoint(endpoint);
@@ -295,6 +449,13 @@ public with sharing class AIGmailOAuthBrowserService {
                 errorMessage = errorDescription;
             } else if (String.isNotBlank(error)) {
                 errorMessage = error;
+            }
+            
+            // Provide user-friendly messages for common errors
+            if (error == 'invalid_grant') {
+                errorMessage = 'The authorization code has expired or is invalid. Please try connecting again.';
+            } else if (error == 'invalid_client') {
+                errorMessage = 'Invalid OAuth client configuration. Please verify the AI Workspace OAuth settings.';
             }
             
         } catch (Exception e) {

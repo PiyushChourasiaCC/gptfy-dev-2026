@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>Stores OAuth configuration for workspace integrations (Outlook, Gmail). Admins configure Client ID and Client Secret here. Values can be set at org, profile, or user level.</description>
+    <enableFeeds>false</enableFeeds>
+    <label>AI Workspace OAuth</label>
+    <visibility>Protected</visibility>
+</CustomObject>
+

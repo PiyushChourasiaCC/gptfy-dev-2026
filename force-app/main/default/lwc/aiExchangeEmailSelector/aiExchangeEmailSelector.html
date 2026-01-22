@@ -118,12 +118,17 @@
                                                         </template>
                                                     </div>
                                                     <div class="preview-text">{email.bodyPreview}</div>
-                                                    <!-- Association Badges Placeholder -->
+                                                    <!-- Association Badges - Clickable links to records -->
                                                     <template if:true={email.hasAssociations}>
                                                         <div class="association-badges">
                                                             <template for:each={email.associationBadges}
                                                                 for:item="badge">
-                                                                <span key={badge.key} class={badge.cssClass}>
+                                                                <span key={badge.key} 
+                                                                      class={badge.cssClass}
+                                                                      data-record-id={badge.recordId}
+                                                                      data-record-type={badge.type}
+                                                                      onclick={handleAssociationClick}
+                                                                      title="Click to open {badge.type}">
                                                                     {badge.name}
                                                                 </span>
                                                             </template>

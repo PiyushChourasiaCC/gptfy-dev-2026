@@ -21,6 +21,11 @@
 .slds-theme_info {
     background-color: #f3f3f3;
     border-left: 3px solid #0070d2;
+    color: #181818;
+}
+
+.slds-theme_info p {
+    color: #181818;
 }
 
 .slds-dl_horizontal dt {
